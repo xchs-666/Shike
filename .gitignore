@@ -6,6 +6,8 @@ dev-env/
 .env
 .env.*
 !.env.example
+!.env.development
+!.env.production
 
 # 评测图片、用户数据、原始响应缓存
 data/
