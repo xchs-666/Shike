@@ -42,7 +42,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8081
 | 首页 | `pages/index/index` | 已接后端，展示今日记录 |
 | 记录列表 | `pages/records/records` | 已接后端，支持日期切换 |
 | 分析 | `pages/analysis/analysis` | 占位，v0.5 接入 |
-| 我的 | `pages/profile/profile` | 已接后端，支持退出 |
+| 我的 | `pages/profile/profile` | 已接后端，支持个人资料填写保存、BMR/TDEE 能量估算与退出 |
 
 演示账号：`demo` / `ShikeDemo#2026`。
 

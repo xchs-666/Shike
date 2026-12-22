@@ -7,3 +7,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+echo.
+echo Services are running. Open http://127.0.0.1:5173
+echo To stop all services, double-click stop-dev.cmd or run .\stop-dev.cmd.
+echo Press any key to close this window.
+pause >nul

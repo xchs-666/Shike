@@ -11,6 +11,7 @@ import com.shike.common.exception.ApiException;
 import com.shike.user.AppUser;
 import com.shike.user.AppUserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +53,12 @@ public class AuthService {
         user.setStatus(1);
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
-        appUserMapper.insert(user);
+        try {
+            appUserMapper.insert(user);
+        } catch (DuplicateKeyException exception) {
+            // 并发注册时前面的 selectCount 可能都通过，最终由数据库唯一索引兜底。
+            throw new ApiException(ErrorCode.CONFLICT, "用户名已存在");
+        }
         return issue(user);
     }
 

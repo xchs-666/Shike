@@ -115,8 +115,7 @@ async function loadRecords() {
     if (!auth.user) {
       await auth.fetchMe();
     }
-    const data = await recordsApi.list(todayDateString());
-    records.value = data.items;
+    records.value = await recordsApi.listAll(todayDateString());
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '加载失败';
   } finally {

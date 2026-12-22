@@ -47,3 +47,45 @@ export interface RecordListData {
   page: number;
   size: number;
 }
+
+export type Gender = 'UNKNOWN' | 'MALE' | 'FEMALE';
+
+export type GoalType = 'LOSE' | 'MAINTAIN' | 'GAIN';
+
+export interface ProfileData {
+  gender: Gender;
+  birthDate: string | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  activityLevel: number;
+  goalType: GoalType;
+  profileComplete: boolean;
+}
+
+export interface ProfileUpsertRequest {
+  gender: Gender;
+  birthDate: string | null;
+  heightCm: number;
+  weightKg: number;
+  activityLevel: number;
+  goalType: GoalType;
+}
+
+export interface NutritionTargets {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export type TargetMode = 'AUTO' | 'MANUAL';
+
+export interface GoalData {
+  targetMode: TargetMode;
+  targets: NutritionTargets | null;
+  recommended: NutritionTargets | null;
+  bmr: number | null;
+  tdee: number | null;
+  profileComplete: boolean;
+  calorieFloorApplied: boolean;
+}

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,6 +57,21 @@ class AuthServiceTest {
     @Test
     void registerRejectsDuplicateUsername() {
         when(appUserMapper.selectCount(any())).thenReturn(1L);
+
+        ApiException exception = assertThrows(
+                ApiException.class,
+                () -> authService.register(new RegisterRequest("demo", "password123", null))
+        );
+
+        assertEquals(ErrorCode.CONFLICT, exception.getErrorCode());
+    }
+
+    @Test
+    void registerMapsDuplicateKeyToConflict() {
+        when(appUserMapper.selectCount(any())).thenReturn(0L);
+        when(passwordEncoder.encode("password123")).thenReturn("hash");
+        when(appUserMapper.insert(any(AppUser.class)))
+                .thenThrow(new DuplicateKeyException("duplicate username"));
 
         ApiException exception = assertThrows(
                 ApiException.class,
