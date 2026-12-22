@@ -6,6 +6,7 @@
 |---|---|---|
 | [食刻_v0.1技术定稿包.md](食刻_v0.1技术定稿包.md) | 主文档：边界、架构、技术选型、计算口径、页面、迭代、分工、环境 | 全员 |
 | [Iteration0-实施记录.md](Iteration0-实施记录.md) | Iteration 0 实施范围、运行方式、测试结果、截图 | 全员 |
+| [../团队开发指南.md](../团队开发指南.md) | 组员接手框架、分工、分支、提 PR 指南 | 全员 |
 | [openapi.yaml](openapi.yaml) | 接口契约（OpenAPI 3.0.3） | 后端 / 前端 / 评审 |
 | [schema.sql](schema.sql) | 数据库 DDL 设计稿（MySQL 8.0） | 后端 / 数据验收 |
 | [templates/food_library_template.csv](templates/food_library_template.csv) | 食物库种子数据模板 | 数据验收 |

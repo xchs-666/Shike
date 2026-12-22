@@ -6,6 +6,7 @@
 
 - [v0.1 技术定稿包（主文档）](docs/v0.1/食刻_v0.1技术定稿包.md)
 - [Iteration 0 实施记录（含截图）](docs/v0.1/Iteration0-实施记录.md)
+- [团队开发指南](docs/团队开发指南.md)
 - [v0.1 材料索引](docs/v0.1/README.md)
 - [接口契约 OpenAPI](docs/v0.1/openapi.yaml)
 - [数据库 DDL](docs/v0.1/schema.sql)
