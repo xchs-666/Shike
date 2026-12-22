@@ -21,9 +21,9 @@
     </view>
 
     <view class="quick-grid">
-      <view class="quick-card primary" @click="handleCapture">
-        <text class="quick-title">拍照记一餐</text>
-        <text class="quick-sub">识别候选 + 人工确认</text>
+      <view class="quick-card primary" @click="goRecognition">
+        <text class="quick-title">导入照片</text>
+        <text class="quick-sub">AI 识别候选 + 人工确认</text>
       </view>
       <view class="quick-card" @click="handleAi">
         <text class="quick-title">AI 营养师</text>
@@ -49,7 +49,7 @@
 
     <view class="card empty-card" v-else-if="!loading && !errorMessage">
       <text class="empty-title">今天还没有饮食记录</text>
-      <text class="empty-sub">拍照识别和手动添加将在 Iteration 1 接入。</text>
+      <text class="empty-sub">点击上方「导入照片」开始识别并记录。</text>
     </view>
 
     <view class="card error-card" v-if="errorMessage">
@@ -58,7 +58,7 @@
     </view>
 
     <text class="dev-note">
-      当前为 v0.1 骨架预览：登录、记录列表已接通；拍照识别、分析和 AI 咨询将在后续迭代接入。
+      当前为 v0.1 骨架预览：登录、记录列表、导入照片识别已接通；手动添加、分析和 AI 咨询将在后续迭代接入。
     </text>
   </view>
 </template>
@@ -132,8 +132,8 @@ function goRecords() {
   uni.switchTab({ url: '/pages/records/records' });
 }
 
-function handleCapture() {
-  uni.showToast({ title: '拍照识别将在 Iteration 1 接入', icon: 'none' });
+function goRecognition() {
+  uni.navigateTo({ url: '/pages/recognition/recognition' });
 }
 
 function handleAi() {

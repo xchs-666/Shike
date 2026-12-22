@@ -988,6 +988,9 @@ components:
         fallbackReason:
           type: string
           nullable: true
+        demo:
+          type: boolean
+          description: 是否使用 mock 演示识别（未配置真实 AI 密钥时为 true）
         candidates:
           type: array
           items:

@@ -47,3 +47,34 @@ export interface RecordListData {
   page: number;
   size: number;
 }
+
+export interface RecognitionCandidate {
+  index: number;
+  name: string;
+  probability: number;
+  caloriePer100g: number | null;
+  proteinPer100g: number | null;
+  carbsPer100g: number | null;
+  fatPer100g: number | null;
+  foodId: number | null;
+  matched: boolean;
+}
+
+export interface RecognitionData {
+  recognitionId: string;
+  cached: boolean;
+  fallback: boolean;
+  fallbackReason: string | null;
+  candidates: RecognitionCandidate[];
+  demo: boolean;
+}
+
+export interface RecordCreateRequest {
+  clientRequestId: string;
+  foodId?: number | null;
+  recognitionId?: string | null;
+  candidateIndex?: number | null;
+  grams: number;
+  mealType: MealType;
+  recordedAt: string;
+}

@@ -26,7 +26,7 @@
 
     <view v-if="!loading && !errorMessage && records.length === 0" class="empty-card">
       <text class="empty-title">这一天还没有记录</text>
-      <text class="empty-sub">手动添加和拍照识别将在 Iteration 1 接入。</text>
+      <text class="empty-sub">这一天还没有记录，可在首页导入照片识别。</text>
     </view>
 
     <view class="record-card" v-for="record in records" :key="record.id">

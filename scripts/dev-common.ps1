@@ -451,12 +451,49 @@ function Set-ProjectToolchain {
     if ($npmDir -ne $nodeInfo.NodeDir) {
         $env:Path = "$npmDir;$env:Path"
     }
+    Import-SecretsEnvironment
 
     return [pscustomobject]@{
         JavaHome = $javaHome
         NodeDir = $nodeInfo.NodeDir
         NodeVersion = $nodeInfo.Version
         NpmCmd = $nodeInfo.NpmCmd
+    }
+}
+
+function Import-SecretsEnvironment {
+    # 读取仓库本地 .secrets\baidu.env 和 .secrets\llm.env，供后端进程使用；
+    # 已存在的环境变量优先，不会被文件覆盖。
+    $secretsDir = Join-Path $script:RepoRoot '.secrets'
+    if (-not (Test-Path -LiteralPath $secretsDir)) {
+        return
+    }
+    foreach ($fileName in @('baidu.env', 'llm.env')) {
+        $path = Join-Path $secretsDir $fileName
+        if (-not (Test-Path -LiteralPath $path)) {
+            continue
+        }
+        foreach ($rawLine in Get-Content -LiteralPath $path -Encoding UTF8) {
+            $line = $rawLine.Trim()
+            if ($line.Length -eq 0 -or $line.StartsWith('#')) {
+                continue
+            }
+            if ($line.StartsWith('export ')) {
+                $line = $line.Substring(7).Trim()
+            }
+            $separator = $line.IndexOf('=')
+            if ($separator -le 0) {
+                continue
+            }
+            $key = $line.Substring(0, $separator).Trim()
+            $value = $line.Substring($separator + 1).Trim().Trim('"').Trim("'")
+            if (-not $key -or $key -notmatch '^[A-Za-z_][A-Za-z0-9_]*$') {
+                continue
+            }
+            if ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($key, 'Process'))) {
+                [Environment]::SetEnvironmentVariable($key, $value, 'Process')
+            }
+        }
     }
 }
 

@@ -68,6 +68,8 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 | POST | `/api/auth/login` | 登录 |
 | POST | `/api/auth/logout` | 当前 JWT 加入 Redis 黑名单 |
 | GET | `/api/auth/me` | 当前用户 |
+| POST | `/api/recognition/analyze` | 上传图片（multipart 字段 `image`），返回菜品候选 |
+| POST | `/api/records` | 新增记录：`foodId` 与 `recognitionId` 二选一，服务端重算营养 |
 | GET | `/api/records` | 记录列表，支持 `date`、`page`、`size` |
 
 ## 测试
@@ -82,7 +84,7 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 
 `dev` profile 下：
 
-- `DishRecognitionClient` → `MockRecognitionClient`
+- 识别默认 `app.recognition.mode=auto`：配置了 `BAIDU_API_KEY` / `BAIDU_SECRET_KEY` 时使用百度菜品识别 API，否则回退到 `MockRecognitionClient`，并在响应中返回 `demo=true`；
 - `LlmClient` → `MockLlmClient`
 
-Iteration 1 会接真实百度识别；v0.5 会接真实 LLM。当前没有暴露识别 / 咨询 HTTP 接口。
+真实识别密钥放置在仓库本地 `.secrets\baidu.env`（启动脚本会自动加载，已加入 `.gitignore`），也可直接使用同名环境变量。识别接口已实现图片格式/大小校验、Redis 按图片 SHA-256 缓存（7 天）、用户/全局日限流、`recognition_log` 审计与服务端营养重算；识别失败返回 `fallback=true`，不阻断后续手动流程。v0.5 会接真实 LLM。

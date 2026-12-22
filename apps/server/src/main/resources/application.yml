@@ -16,6 +16,10 @@ spring:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
       timeout: 2s
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -48,7 +52,15 @@ app:
       - http://localhost:*
       - http://127.0.0.1:*
   recognition:
-    mode: mock
+    mode: ${RECOGNITION_MODE:auto}
+    top-num: 5
+    max-size-bytes: 5242880
+    cache-ttl-days: 7
+    user-daily-limit: 30
+    global-daily-limit: 300
+    baidu:
+      api-key: ${BAIDU_API_KEY:}
+      secret-key: ${BAIDU_SECRET_KEY:}
   llm:
     mode: mock
 

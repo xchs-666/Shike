@@ -8,6 +8,7 @@ public enum ErrorCode {
     FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN),
     NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND),
     CONFLICT("CONFLICT", HttpStatus.CONFLICT),
+    RATE_LIMITED("RATE_LIMITED", HttpStatus.TOO_MANY_REQUESTS),
     INTERNAL_ERROR("INTERNAL_ERROR", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;

@@ -40,6 +40,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8081
 |---|---|---|
 | 登录/注册 | `pages/login/login` | 已接后端 |
 | 首页 | `pages/index/index` | 已接后端，展示今日记录 |
+| 导入照片识别 | `pages/recognition/recognition` | 已接后端：相册导入照片 → AI 候选 → 确认记录 |
 | 记录列表 | `pages/records/records` | 已接后端，支持日期切换 |
 | 分析 | `pages/analysis/analysis` | 占位，v0.5 接入 |
 | 我的 | `pages/profile/profile` | 已接后端，支持退出 |
@@ -57,6 +58,7 @@ npm.cmd run build:h5
 
 ## 说明
 
-- 先跑通登录与记录列表；拍照识别、手动新增记录、分析、AI 咨询按计划在后续迭代接入。
+- 已跑通登录、记录列表与“导入照片识别 → 确认记录”；手动新增记录、分析、AI 咨询按计划在后续迭代接入。
+- 识别页未配置百度密钥时会显示“演示模式”提示，不会把 mock 候选当作真实 AI 结果。
 - 底部 tabBar 当前为文字版，未配置图标；后续可补。
 - 详细的 Iteration 0 截图见 `docs/v0.1/Iteration0-实施记录.md`。

@@ -1,13 +1,8 @@
 package com.shike.recognition;
 
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.List;
 
-@Component
-@Profile("dev")
 public class MockRecognitionClient implements DishRecognitionClient {
 
     private static final List<RecognitionCandidate> CANDIDATES = List.of(
@@ -20,5 +15,10 @@ public class MockRecognitionClient implements DishRecognitionClient {
     public List<RecognitionCandidate> analyze(byte[] image, int topNum) {
         int limit = Math.max(0, Math.min(topNum, CANDIDATES.size()));
         return CANDIDATES.subList(0, limit);
+    }
+
+    @Override
+    public boolean isMock() {
+        return true;
     }
 }
