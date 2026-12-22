@@ -223,22 +223,34 @@ function Invoke-DownloadFile {
     }
 
     Write-Pending "下载 $Label（首次运行需要，之后复用 dev-env 缓存）..."
+    $downloaded = $false
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     if ($null -ne $curl) {
-        $arguments = "-L --fail --silent --show-error --retry 3 --retry-delay 2 --connect-timeout 30 -o `"$partialName`" `"$Url`""
+        # Windows 自带的 curl 在某些网络下会因无法检查证书吊销而失败；只关闭吊销检查，仍保留证书校验。
+        $arguments = "-L --fail --show-error --progress-bar --ssl-no-revoke --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 900 -o `"$partialName`" `"$Url`""
         $process = Start-Process -FilePath $curl.Source -ArgumentList $arguments -WorkingDirectory $directory -NoNewWindow -Wait -PassThru
-        if ($process.ExitCode -ne 0) {
+        if ($process.ExitCode -eq 0 -and (Test-Path -LiteralPath $partialPath)) {
+            $downloaded = ((Get-Item -LiteralPath $partialPath).Length -gt 0)
+        }
+        if (-not $downloaded) {
             if (Test-Path -LiteralPath $partialPath) {
                 Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue
             }
-            throw "下载失败（$Label）。请检查网络后重试：$Url"
+            Write-Host '  curl 下载未完成，正在用 PowerShell 重试...' -ForegroundColor Yellow
         }
     }
-    else {
+
+    if (-not $downloaded) {
         $oldProgress = $ProgressPreference
         $ProgressPreference = 'SilentlyContinue'
         try {
             Invoke-WebRequest -Uri $Url -OutFile $partialPath -UseBasicParsing
+        }
+        catch {
+            if (Test-Path -LiteralPath $partialPath) {
+                Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue
+            }
+            throw "下载失败（$Label）。请检查网络后重试：$Url"
         }
         finally {
             $ProgressPreference = $oldProgress
