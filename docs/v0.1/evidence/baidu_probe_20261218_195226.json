@@ -1,0 +1,27 @@
+{
+  "probed_at": "2026-12-18T19:52:26",
+  "image_file": "7022241813cedee4f384cf0690192bf7.jpg",
+  "image_bytes": 433419,
+  "image_sha256": "b7efa1fee6f0931ef7d31ececc22256814bec3e61aa27be4e0e40fb07b52f3b8",
+  "top_num": 5,
+  "field_check": {
+    "name": true,
+    "probability": true,
+    "has_calorie": true,
+    "calorie": false,
+    "protein": false,
+    "carbohydrate": false,
+    "fat": false
+  },
+  "response": {
+    "result": [
+      {
+        "probability": "0.999654",
+        "has_calorie": false,
+        "name": "非菜"
+      }
+    ],
+    "result_num": 1,
+    "log_id": 2133893140871415853
+  }
+}

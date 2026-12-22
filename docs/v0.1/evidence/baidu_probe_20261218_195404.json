@@ -1,0 +1,52 @@
+{
+  "probed_at": "2026-12-18T19:54:04",
+  "image_file": "sichuan_chicken_pexels.jpg",
+  "image_bytes": 298831,
+  "image_sha256": "75c607d3247ddbea47342aaa4f401da1f3288f973fa416dc5a3d19c0149f0b35",
+  "top_num": 5,
+  "field_check": {
+    "name": true,
+    "probability": true,
+    "has_calorie": true,
+    "calorie": true,
+    "protein": false,
+    "carbohydrate": false,
+    "fat": false
+  },
+  "response": {
+    "result": [
+      {
+        "probability": "0.87474",
+        "has_calorie": true,
+        "calorie": "160",
+        "name": "口水鸡"
+      },
+      {
+        "probability": "0.0575745",
+        "has_calorie": true,
+        "calorie": "173",
+        "name": "钵钵鸡"
+      },
+      {
+        "probability": "0.0154303",
+        "has_calorie": true,
+        "calorie": "152",
+        "name": "夫妻肺片"
+      },
+      {
+        "probability": "0.0149569",
+        "has_calorie": true,
+        "calorie": "213",
+        "name": "棒棒鸡"
+      },
+      {
+        "probability": "0.0125652",
+        "has_calorie": true,
+        "calorie": "258",
+        "name": "柠檬鸡"
+      }
+    ],
+    "result_num": 5,
+    "log_id": 2133893546600516531
+  }
+}

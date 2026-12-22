@@ -1,0 +1,49 @@
+{
+  "probed_at": "2026-12-18T19:54:16",
+  "model": "deepseek-flash",
+  "endpoint_path": "/chat/completions",
+  "request": {
+    "model": "deepseek-chat",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是接口连通性测试助手。"
+      },
+      {
+        "role": "user",
+        "content": "请只回复：OK"
+      }
+    ],
+    "temperature": 0,
+    "max_tokens": 16,
+    "stream": false
+  },
+  "response": {
+    "id": "5762a838-1564-45cf-996c-4120f4ffbd7b",
+    "object": "chat.completion",
+    "created": 1797594855,
+    "model": "deepseek-flash",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "OK"
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 17,
+      "completion_tokens": 1,
+      "total_tokens": 18,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 17
+    },
+    "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397"
+  }
+}

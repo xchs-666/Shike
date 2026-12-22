@@ -1,0 +1,1296 @@
+openapi: 3.0.3
+info:
+  title: 食刻 API
+  version: 0.1.0
+  description: |
+    大学生 AI 健康饮食助手「食刻」v0.1 接口契约。
+    - 认证方式：Bearer JWT。
+    - 统一响应：{ code, message, data, traceId }。
+    - 业务日期按 Asia/Shanghai；时间字段使用 ISO-8601。
+    - 识别失败不抛 500，而是返回 fallback=true，引导手动录入。
+servers:
+  - url: http://localhost:8080
+    description: 本地开发
+security:
+  - bearerAuth: []
+tags:
+  - name: System
+  - name: Auth
+  - name: Profile
+  - name: Goal
+  - name: Food
+  - name: Recognition
+  - name: Record
+  - name: Analysis
+  - name: Consult
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      security: []
+      summary: 健康检查
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HealthData'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: 注册
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: 注册成功并返回 Token
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: 登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: 退出登录（当前 Token 拉黑）
+      responses:
+        '200':
+          description: 已退出
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: 当前用户
+      responses:
+        '200':
+          description: 当前用户信息
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/profile:
+    get:
+      tags: [Profile]
+      summary: 获取个人资料
+      responses:
+        '200':
+          description: 个人资料
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProfileData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Profile]
+      summary: 保存个人资料
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpsertRequest'
+      responses:
+        '200':
+          description: 保存成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProfileData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/goals:
+    get:
+      tags: [Goal]
+      summary: 获取目标、推荐值、BMR/TDEE
+      responses:
+        '200':
+          description: 目标信息
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/GoalData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Goal]
+      summary: 设置自动/手动目标
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalUpsertRequest'
+      responses:
+        '200':
+          description: 保存成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/GoalData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/foods/search:
+    get:
+      tags: [Food]
+      summary: 搜索食物库（公开食物 + 自己的自定义食物）
+      parameters:
+        - name: keyword
+          in: query
+          schema:
+            type: string
+          description: 菜名关键字，可为空
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 搜索结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FoodListData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/foods/{id}:
+    get:
+      tags: [Food]
+      summary: 食物详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 食物详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Food'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/foods:
+    post:
+      tags: [Food]
+      summary: 创建自定义食物（默认私有）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoodCreateRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Food'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/recognition/analyze:
+    post:
+      tags: [Recognition]
+      summary: 上传图片并识别菜品候选
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: JPEG/PNG/WebP，默认上限 5 MB
+                topNum:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 5
+      responses:
+        '200':
+          description: 识别结果；失败时 data.fallback=true
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/RecognitionData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/records:
+    post:
+      tags: [Record]
+      summary: 新增记录（foodId 与 recognitionId 二选一）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCreateRequest'
+      responses:
+        '200':
+          description: 新增成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Record'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    get:
+      tags: [Record]
+      summary: 按日期查询记录
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: 不传则使用今天（Asia/Shanghai）
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 记录列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/RecordListData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/records/{id}:
+    put:
+      tags: [Record]
+      summary: 修改克数/餐次/时间并重算
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordUpdateRequest'
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Record'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Record]
+      summary: 删除记录
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/analysis/daily:
+    get:
+      tags: [Analysis]
+      summary: 每日汇总
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: 不传则使用今天（Asia/Shanghai）
+      responses:
+        '200':
+          description: 每日分析
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DailyAnalysisData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/analysis/weekly:
+    get:
+      tags: [Analysis]
+      summary: 最近 7 天汇总（周一到周日）
+      parameters:
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: 不传则使用今天；结果包含 endDate 及其前 6 天
+      responses:
+        '200':
+          description: 每周分析
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/WeeklyAnalysisData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/consult:
+    post:
+      tags: [Consult]
+      summary: AI 单轮咨询（只基于当日记录）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultRequest'
+      responses:
+        '200':
+          description: 咨询结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ConsultData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /api/consult/quota:
+    get:
+      tags: [Consult]
+      summary: 今日咨询次数
+      responses:
+        '200':
+          description: 今日额度
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ConsultQuotaData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/consult/history:
+    get:
+      tags: [Consult]
+      summary: 咨询历史
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 咨询历史
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ConsultHistoryData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: 未登录或 Token 失效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: 无权限
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: 资源冲突（如用户名已存在）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: 触发限流或额度不足
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    BadGateway:
+      description: 上游 LLM 不可用
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalServerError:
+      description: 服务器内部错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ApiEnvelope:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        traceId:
+          type: string
+          nullable: true
+
+    ErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              nullable: true
+              example: null
+
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+        nickname:
+          type: string
+          maxLength: 32
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    User:
+      type: object
+      required: [id, nickname, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+          nullable: true
+        nickname:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthData:
+      type: object
+      required: [token, expiresAt, user]
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+
+    ProfileData:
+      type: object
+      properties:
+        gender:
+          type: string
+          enum: [UNKNOWN, MALE, FEMALE]
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        heightCm:
+          type: number
+          nullable: true
+        weightKg:
+          type: number
+          nullable: true
+        activityLevel:
+          type: integer
+          minimum: 1
+          maximum: 5
+        goalType:
+          type: string
+          enum: [LOSE, MAINTAIN, GAIN]
+        profileComplete:
+          type: boolean
+
+    ProfileUpsertRequest:
+      type: object
+      required: [gender, heightCm, weightKg, activityLevel, goalType]
+      properties:
+        gender:
+          type: string
+          enum: [UNKNOWN, MALE, FEMALE]
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        heightCm:
+          type: number
+        weightKg:
+          type: number
+        activityLevel:
+          type: integer
+          minimum: 1
+          maximum: 5
+        goalType:
+          type: string
+          enum: [LOSE, MAINTAIN, GAIN]
+
+    NutritionTargets:
+      type: object
+      properties:
+        calories:
+          type: integer
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    GoalData:
+      type: object
+      properties:
+        targetMode:
+          type: string
+          enum: [AUTO, MANUAL]
+        targets:
+          $ref: '#/components/schemas/NutritionTargets'
+        recommended:
+          $ref: '#/components/schemas/NutritionTargets'
+          nullable: true
+        bmr:
+          type: number
+          nullable: true
+        tdee:
+          type: number
+          nullable: true
+        profileComplete:
+          type: boolean
+
+    GoalUpsertRequest:
+      type: object
+      required: [targetMode]
+      properties:
+        targetMode:
+          type: string
+          enum: [AUTO, MANUAL]
+        dailyCalorieTarget:
+          type: integer
+          nullable: true
+        proteinTarget:
+          type: number
+          nullable: true
+        carbsTarget:
+          type: number
+          nullable: true
+        fatTarget:
+          type: number
+          nullable: true
+
+    Food:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        caloriePer100g:
+          type: number
+        proteinPer100g:
+          type: number
+          nullable: true
+        carbsPer100g:
+          type: number
+          nullable: true
+        fatPer100g:
+          type: number
+          nullable: true
+        source:
+          type: string
+        sourceRef:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        isPublic:
+          type: boolean
+        createdBy:
+          type: integer
+          format: int64
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    FoodListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Food'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+
+    FoodCreateRequest:
+      type: object
+      required: [name, caloriePer100g]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          nullable: true
+        caloriePer100g:
+          type: number
+          minimum: 0
+        proteinPer100g:
+          type: number
+          nullable: true
+        carbsPer100g:
+          type: number
+          nullable: true
+        fatPer100g:
+          type: number
+          nullable: true
+
+    RecognitionCandidate:
+      type: object
+      properties:
+        index:
+          type: integer
+        name:
+          type: string
+        probability:
+          type: number
+          minimum: 0
+          maximum: 1
+        caloriePer100g:
+          type: number
+          nullable: true
+        proteinPer100g:
+          type: number
+          nullable: true
+        carbsPer100g:
+          type: number
+          nullable: true
+        fatPer100g:
+          type: number
+          nullable: true
+        foodId:
+          type: integer
+          format: int64
+          nullable: true
+        matched:
+          type: boolean
+
+    RecognitionData:
+      type: object
+      required: [recognitionId, cached, fallback, candidates]
+      properties:
+        recognitionId:
+          type: string
+          format: uuid
+        cached:
+          type: boolean
+        fallback:
+          type: boolean
+        fallbackReason:
+          type: string
+          nullable: true
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecognitionCandidate'
+
+    RecordCreateRequest:
+      type: object
+      required: [clientRequestId, grams, mealType, recordedAt]
+      properties:
+        clientRequestId:
+          type: string
+          format: uuid
+          description: 幂等键
+        foodId:
+          type: integer
+          format: int64
+          nullable: true
+          description: 手动路径使用
+        recognitionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: 识别路径使用
+        candidateIndex:
+          type: integer
+          nullable: true
+          description: 与 recognitionId 搭配
+        grams:
+          type: number
+          minimum: 0.1
+          maximum: 5000
+        mealType:
+          type: string
+          enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+        recordedAt:
+          type: string
+          format: date-time
+
+    RecordUpdateRequest:
+      type: object
+      required: [grams, mealType, recordedAt]
+      properties:
+        grams:
+          type: number
+          minimum: 0.1
+          maximum: 5000
+        mealType:
+          type: string
+          enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+        recordedAt:
+          type: string
+          format: date-time
+
+    Record:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        foodId:
+          type: integer
+          format: int64
+          nullable: true
+        recognitionId:
+          type: string
+          nullable: true
+        foodName:
+          type: string
+        grams:
+          type: number
+        mealType:
+          type: string
+          enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+        recordedAt:
+          type: string
+          format: date-time
+        recordedDate:
+          type: string
+          format: date
+        caloriePer100g:
+          type: number
+        proteinPer100g:
+          type: number
+          nullable: true
+        carbsPer100g:
+          type: number
+          nullable: true
+        fatPer100g:
+          type: number
+          nullable: true
+        calories:
+          type: number
+        proteinG:
+          type: number
+          nullable: true
+        carbsG:
+          type: number
+          nullable: true
+        fatG:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    RecordListData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Record'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+
+    NutritionTotals:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+          nullable: true
+        carbs:
+          type: number
+          nullable: true
+        fat:
+          type: number
+          nullable: true
+
+    NutritionProgress:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+          nullable: true
+        carbs:
+          type: number
+          nullable: true
+        fat:
+          type: number
+          nullable: true
+
+    MealBreakdown:
+      type: object
+      properties:
+        mealType:
+          type: string
+          enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+        totals:
+          $ref: '#/components/schemas/NutritionTotals'
+
+    DataCompleteness:
+      type: object
+      properties:
+        hasMissingMacros:
+          type: boolean
+        missingRecordCount:
+          type: integer
+
+    DailyAnalysisData:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        targets:
+          $ref: '#/components/schemas/NutritionTargets'
+          nullable: true
+        intake:
+          $ref: '#/components/schemas/NutritionTotals'
+        remaining:
+          $ref: '#/components/schemas/NutritionTotals'
+          nullable: true
+        progress:
+          $ref: '#/components/schemas/NutritionProgress'
+          nullable: true
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealBreakdown'
+        dataCompleteness:
+          $ref: '#/components/schemas/DataCompleteness'
+
+    DaySummary:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        calories:
+          type: number
+        protein:
+          type: number
+          nullable: true
+        carbs:
+          type: number
+          nullable: true
+        fat:
+          type: number
+          nullable: true
+
+    WeeklyAnalysisData:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DaySummary'
+        averages:
+          $ref: '#/components/schemas/NutritionTotals'
+        targets:
+          $ref: '#/components/schemas/NutritionTargets'
+          nullable: true
+        dataCompleteness:
+          $ref: '#/components/schemas/DataCompleteness'
+
+    ConsultRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    ConsultData:
+      type: object
+      properties:
+        answer:
+          type: string
+        date:
+          type: string
+          format: date
+        remainingQuota:
+          type: integer
+        model:
+          type: string
+          nullable: true
+
+    ConsultQuotaData:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        limit:
+          type: integer
+        used:
+          type: integer
+        remaining:
+          type: integer
+
+    ConsultItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        question:
+          type: string
+        answer:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [SUCCESS, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+
+    ConsultHistoryData:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsultItem'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+
+    HealthData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: UP
+        time:
+          type: string
+          format: date-time
