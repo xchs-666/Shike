@@ -36,8 +36,8 @@
 ## 如何复测
 
 ```powershell
-P:\Python\python.exe E:\食刻\tools\baidu_probe.py --image E:\食刻\data\probe\<图片>.jpg
-P:\Python\python.exe E:\食刻\tools\llm_probe.py
+python tools\baidu_probe.py --image data\probe\<图片>.jpg
+python tools\llm_probe.py
 ```
 
 脚本会读取 `.secrets/` 下的密钥文件，不会打印或保存 Key、Secret、access_token。

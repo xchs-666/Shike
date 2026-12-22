@@ -6,11 +6,11 @@
   用真实 API Key 调一次百度菜品识别，确认返回字段（尤其是 calorie / protein /
   carbohydrate / fat 是否存在），并把不含密钥的原始返回保存到 docs/v0.1/evidence。
 
-用法：
-  P:\\Python\\python.exe E:\\食刻\\tools\\baidu_probe.py --image E:\\食刻\\data\\probe\\demo.jpg
+用法（在仓库根目录执行）：
+  python tools\\baidu_probe.py --image data\\probe\\demo.jpg
 
 密钥文件（推荐，不要提交到 Git）：
-  E:\\食刻\\.secrets\\baidu.env
+  .secrets\\baidu.env
     BAIDU_API_KEY=...
     BAIDU_SECRET_KEY=...
 
@@ -122,8 +122,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="百度菜品识别字段探测")
     parser.add_argument("--image", required=True, help="真实食物图片路径（JPEG/PNG/WebP）")
     parser.add_argument("--top-n", type=int, default=5, help="返回候选数量，1-5")
-    parser.add_argument("--env-file", default=None, help="密钥文件路径；默认 E:\\食刻\\.secrets\\baidu.env")
-    parser.add_argument("--output-dir", default=None, help="探测结果保存目录；默认 E:\\食刻\\docs\\v0.1\\evidence")
+    parser.add_argument("--env-file", default=None, help="密钥文件路径；默认 .secrets\\baidu.env")
+    parser.add_argument("--output-dir", default=None, help="探测结果保存目录；默认 docs\\v0.1\\evidence")
     args = parser.parse_args()
 
     project_root = Path(__file__).resolve().parent.parent

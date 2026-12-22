@@ -11,23 +11,24 @@
 - Flyway 11.x
 - springdoc OpenAPI
 
-## 本地依赖
+## 本地依赖与运行
 
-先启动 `E:\shike-dev-env` 下的 MySQL / Redis：
+推荐使用仓库根目录的一键脚本（自动准备 MySQL / Redis / JDK / Node，并启动后端）：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File E:\shike-dev-env\start-dev.ps1
+.\start-dev.cmd
 ```
 
-## 运行
+如果 MySQL / Redis 已经由启动脚本运行，也可以在本目录手动启动后端：
 
 ```powershell
-. E:\shike-dev-env\env.ps1
-cd E:\食刻\apps\server
+. ..\..\scripts\env.ps1
 .\mvnw.cmd spring-boot:run
 ```
 
 后端：`http://127.0.0.1:8081`
+
+更多说明见仓库根目录的 [本地开发环境](../../docs/本地开发环境.md)。
 
 Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 

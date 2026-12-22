@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """LLM 接口连通性探测脚本（OpenAI 兼容）。
 
-读取 E:\\食刻\\.secrets\\llm.env，发一条最小对话请求，确认：
+读取仓库本地 .secrets\\llm.env，发一条最小对话请求，确认：
   - Base URL / API Key / Model 可调用；
   - 返回内容与 token 用量。
 

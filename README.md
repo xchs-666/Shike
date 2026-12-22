@@ -12,7 +12,7 @@
 - [数据库 DDL](docs/v0.1/schema.sql)
 - [后端 README](apps/server/README.md)
 - [Web H5 README](apps/web/README.md)
-- [本地开发环境说明](dev-env/README.md)
+- [本地开发环境说明](docs/本地开发环境.md)
 - [百度菜品识别探测脚本](tools/baidu_probe.py)
 - [LLM 连通性探测脚本](tools/llm_probe.py)
 - [探测证据目录](docs/v0.1/evidence/README.md)
@@ -21,7 +21,7 @@
 
 - 技术方案、接口契约、数据库结构、页面清单、迭代计划已定稿；
 - 课程约束已确认：**不必须微信小程序/App，允许代码由 AI 全权编写**；
-- 本地 JDK 21 / MySQL 8.0 / Redis 8 已安装到 `E:\食刻\dev-env`；
+- 本地 JDK 21 / Node / MySQL 8.0 / Redis 8 由根目录启动脚本自动准备；
 - 百度接口实测：**只返回每 100g 热量，不返回蛋白质/碳水/脂肪**；
 - DeepSeek 连通性验证通过；
 - **Iteration 0 已完成**：后端 + Web H5 骨架、Flyway 迁移、登录/注册/退出、记录列表、mock 适配；
@@ -29,19 +29,22 @@
 
 ## 快速运行
 
+Windows 10/11 x64，在仓库根目录双击 `start-dev.cmd`，或执行：
+
 ```powershell
-# 1. 启动本地 MySQL / Redis
-powershell -NoProfile -ExecutionPolicy Bypass -File E:\shike-dev-env\start-dev.ps1
-
-# 2. 启动后端（8081）
-. E:\shike-dev-env\env.ps1
-cd E:\食刻\apps\server
-.\mvnw.cmd spring-boot:run
-
-# 3. 启动前端（5173）
-cd E:\食刻\apps\web
-npm.cmd run dev:h5
+.\start-dev.cmd
 ```
+
+脚本会按当前仓库路径自动准备缺失的 JDK / Node / MySQL / Redis，启动全部服务并打开
+<http://127.0.0.1:5173>。首次运行需要联网下载约 470 MB 的便携依赖，之后复用缓存。
+
+停止服务：
+
+```powershell
+.\stop-dev.cmd
+```
+
+详细说明和手动命令见 [本地开发环境说明](docs/本地开发环境.md)。
 
 演示账号：`demo` / `ShikeDemo#2026`。
 

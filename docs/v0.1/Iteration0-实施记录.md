@@ -78,19 +78,25 @@
 
 ## 3. 如何运行
 
-### 3.1 启动本地依赖
+> Iteration 0 完成后，启动方式已改为仓库根目录脚本。脚本会根据当前仓库位置自动准备依赖，不需要修改任何绝对路径。详见 [本地开发环境](../本地开发环境.md)。
+
+### 3.1 一键启动
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File E:\shike-dev-env\start-dev.ps1
+.\start-dev.cmd
 ```
 
-MySQL 8：`127.0.0.1:3307`，库 `shike`；Redis：`127.0.0.1:6379`。
+脚本启动 MySQL 8（`127.0.0.1:3307`，库 `shike`）和 Redis（`127.0.0.1:6379`），后端（`http://127.0.0.1:8081`），前端（`http://127.0.0.1:5173`），并打开浏览器。
 
-### 3.2 启动后端
+演示账号：`demo` / `ShikeDemo#2026`。
+
+停止：`.\stop-dev.cmd`。
+
+### 3.2 手动启动后端
 
 ```powershell
-. E:\shike-dev-env\env.ps1
-cd E:\食刻\apps\server
+. .\scripts\env.ps1
+cd apps\server
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -105,25 +111,26 @@ java -jar target\shike-server-0.1.0-SNAPSHOT.jar
 
 Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`。
 
-### 3.3 启动前端
+### 3.3 手动启动前端
 
 ```powershell
-cd E:\食刻\apps\web
-npm.cmd install
+. .\scripts\env.ps1
+cd apps\web
+npm.cmd ci
 npm.cmd run dev:h5
 ```
 
 前端地址：`http://127.0.0.1:5173`。
 
-演示账号：`demo` / `ShikeDemo#2026`。
-
 ### 3.4 测试
 
 ```powershell
-cd E:\食刻\apps\server
+. .\scripts\env.ps1
+
+cd apps\server
 .\mvnw.cmd test
 
-cd E:\食刻\apps\web
+cd ..\web
 npm.cmd run type-check
 npm.cmd run build:h5
 ```

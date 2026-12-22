@@ -19,7 +19,7 @@
 | [../../apps/web/README.md](../../apps/web/README.md) | Web H5 启动说明 | 前端 |
 | [../../tools/baidu_probe.py](../../tools/baidu_probe.py) | 百度菜品识别字段探测脚本 | 后端 / 数据验收 |
 | [../../tools/llm_probe.py](../../tools/llm_probe.py) | LLM 连通性探测脚本 | 后端 |
-| [../../dev-env/README.md](../../dev-env/README.md) | 本地 JDK/MySQL/Redis 环境说明 | 全员 |
+| [../本地开发环境.md](../本地开发环境.md) | 一键启动脚本、本地 JDK/Node/MySQL/Redis 与日志说明 | 全员 |
 
 ## 评审重点
 
@@ -47,4 +47,4 @@
 
 - `.secrets/` 中的任何内容都不要提交到 Git，也不要发在群聊/聊天记录里。
 - 本包中的营养数据模板为空表头，**不包含任何由 AI 凭印象生成的营养数值**。
-- 当前后端端口为 `8081`（`8080` 已被本机另一个 Tomcat 占用），前端 H5 开发端口为 `5173`。
+- 当前后端端口为 `8081`（项目固定使用，避开本机可能已存在的 8080 服务），前端 H5 开发端口为 `5173`。

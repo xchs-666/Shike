@@ -8,15 +8,23 @@
 
 ## 运行
 
+推荐在仓库根目录运行一键脚本，它会按需安装依赖并启动后端和前端：
+
 ```powershell
-cd E:\食刻\apps\web
-npm.cmd install
+.\start-dev.cmd
+```
+
+也可以单独启动前端（后端需已在 `http://127.0.0.1:8081` 运行）：
+
+```powershell
+. ..\..\scripts\env.ps1
+npm.cmd ci
 npm.cmd run dev:h5
 ```
 
 前端：`http://127.0.0.1:5173`
 
-后端需先运行在 `http://127.0.0.1:8081`。
+更多说明见仓库根目录的 [本地开发环境](../../docs/本地开发环境.md)。
 
 ## 配置
 
