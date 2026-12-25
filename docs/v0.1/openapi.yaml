@@ -836,6 +836,7 @@ components:
           enum: [AUTO, MANUAL]
         targets:
           $ref: '#/components/schemas/NutritionTargets'
+          nullable: true
         recommended:
           $ref: '#/components/schemas/NutritionTargets'
           nullable: true
@@ -847,6 +848,9 @@ components:
           nullable: true
         profileComplete:
           type: boolean
+        calorieFloorApplied:
+          type: boolean
+          description: 推荐摄入是否因低于产品保护下限而被提高到下限
 
     GoalUpsertRequest:
       type: object

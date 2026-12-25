@@ -87,9 +87,9 @@ async function loadRecords() {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const data = await recordsApi.list(selectedDate.value);
-    records.value = data.items;
-    total.value = data.total;
+    const items = await recordsApi.listAll(selectedDate.value);
+    records.value = items;
+    total.value = items.length;
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '加载失败';
   } finally {

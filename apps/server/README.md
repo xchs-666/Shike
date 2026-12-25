@@ -68,6 +68,9 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 | POST | `/api/auth/login` | 登录 |
 | POST | `/api/auth/logout` | 当前 JWT 加入 Redis 黑名单 |
 | GET | `/api/auth/me` | 当前用户 |
+| GET | `/api/profile` | 获取当前用户个人资料 |
+| PUT | `/api/profile` | 保存个人资料（性别、出生日期、身高、体重、活动水平、目标类型） |
+| GET | `/api/goals` | BMR/TDEE、推荐每日摄入与推荐营养目标（个人资料不完整时返回空结果） |
 | POST | `/api/recognition/analyze` | 上传图片（multipart 字段 `image`），返回菜品候选 |
 | POST | `/api/records` | 新增记录：`foodId` 与 `recognitionId` 二选一，服务端重算营养 |
 | GET | `/api/records` | 记录列表，支持 `date`、`page`、`size` |
@@ -78,7 +81,7 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 .\mvnw.cmd test
 ```
 
-当前 4 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名。
+当前 23 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名、注册唯一键冲突、Redis 黑名单降级、404/403 异常映射、个人资料读取/保存与完整度判断、BMR/TDEE 与推荐目标计算。
 
 ## Mock 适配
 

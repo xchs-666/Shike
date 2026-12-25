@@ -43,7 +43,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8081
 | 导入照片识别 | `pages/recognition/recognition` | 已接后端：相册导入照片 → AI 候选 → 确认记录 |
 | 记录列表 | `pages/records/records` | 已接后端，支持日期切换 |
 | 分析 | `pages/analysis/analysis` | 占位，v0.5 接入 |
-| 我的 | `pages/profile/profile` | 已接后端，支持退出 |
+| 我的 | `pages/profile/profile` | 已接后端，支持个人资料填写保存、BMR/TDEE 能量估算与退出 |
 
 演示账号：`demo` / `ShikeDemo#2026`。
 

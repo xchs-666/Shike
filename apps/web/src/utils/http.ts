@@ -1,7 +1,9 @@
 import type { ApiResponse } from '@/types/api';
+import { expireSession, getStoredToken } from '@/utils/session';
 
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://127.0.0.1:8081';
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8081' : '');
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -13,7 +15,7 @@ export interface RequestOptions {
 }
 
 export function request<T>(options: RequestOptions): Promise<T> {
-  const token = uni.getStorageSync('shike_token') as string | undefined;
+  const token = getStoredToken();
   const header: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -35,8 +37,8 @@ export function request<T>(options: RequestOptions): Promise<T> {
         }
 
         if (response.statusCode === 401 && options.auth !== false) {
-          uni.removeStorageSync('shike_token');
-          uni.removeStorageSync('shike_user');
+          // 同时清掉 storage 和 Pinia 中的会话，否则登录页会把已清空的会话误判为已登录。
+          expireSession();
           uni.reLaunch({ url: '/pages/login/login' });
         }
         reject(new Error(body?.message || '请求失败，请稍后再试'));

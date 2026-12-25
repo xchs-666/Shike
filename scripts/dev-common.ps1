@@ -287,7 +287,18 @@ function Expand-DownloadedZip {
         Expand-Archive -LiteralPath $ZipPath -DestinationPath $staging -Force
     }
     catch {
-        throw "解压 $Label 失败：$($_.Exception.Message)"
+        $firstError = $_.Exception.Message
+        # Windows PowerShell 首次解压时偶发目录创建失败，清理暂存目录后重试一次。
+        if (Test-Path -LiteralPath $staging) {
+            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Seconds 1
+        try {
+            Expand-Archive -LiteralPath $ZipPath -DestinationPath $staging -Force
+        }
+        catch {
+            throw "解压 $Label 失败：$($_.Exception.Message)（首次错误：$firstError）"
+        }
     }
 
     $children = @(Get-ChildItem -LiteralPath $staging -Force)
