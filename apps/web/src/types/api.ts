@@ -163,3 +163,32 @@ export interface ConsultAdvice {
   modes: ConsultModeAdvice[];
   disclaimer: string;
 }
+
+export interface ConsultData {
+  answer: string;
+  date: string;
+  remainingQuota: number;
+  model: string | null;
+}
+
+export interface ConsultQuotaData {
+  date: string;
+  limit: number;
+  used: number;
+  remaining: number;
+}
+
+export interface ConsultItem {
+  id: number;
+  question: string;
+  answer: string | null;
+  status: 'SUCCESS' | 'FAILED';
+  createdAt: string;
+}
+
+export interface ConsultHistoryData {
+  items: ConsultItem[];
+  total: number;
+  page: number;
+  size: number;
+}

@@ -615,7 +615,7 @@ paths:
   /api/consult/advice:
     get:
       tags: [Consult]
-      summary: AI 营养师今日建议（摄入 − 基础代谢 + 维持 / 减肥 / 增肌运动方案）
+      summary: 今日建议（摄入 − 基础代谢 + 维持 / 减肥 / 增肌运动方案）
       responses:
         '200':
           description: 今日建议

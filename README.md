@@ -1,6 +1,6 @@
 # 食刻
 
-大学生 AI 健康饮食助手。当前已完成 **Iteration 0**，并已接入“导入照片识别 → 候选确认 → 保存记录”：后端与 Web H5 骨架、JWT 登录、记录列表；手动记录 CRUD、分析与 AI 咨询按迭代计划继续。
+大学生 AI 健康饮食助手。当前已完成 **Iteration 0**，并已接入照片识别与确认、个人资料、BMR/TDEE、今日建议和基于 DeepSeek 的对话式 AI 营养师；手动记录 CRUD 与详细分析报表按迭代计划继续。
 
 ## 先看这里
 
@@ -28,6 +28,8 @@
 - **导入照片识别已接入**：相册选图 → 后端百度菜品识别 → 候选确认 → 后端重算并保存记录；未配置百度密钥时 dev 自动回退 mock，并在页面明确标注“演示模式”；
 - 个人资料填写与保存已接入：`GET/PUT /api/profile`（性别、出生日期、身高、体重、活动水平、目标类型）；
 - BMR/TDEE 能量估算已接入：`GET /api/goals` 返回 Mifflin-St Jeor BMR、TDEE、推荐每日摄入与推荐三大营养素目标；
+- **今日建议已接入**：独立规则计算，按“今日摄入 − 基础代谢”给出维持 / 减肥 / 增肌运动方案；
+- **AI 营养师已接入 DeepSeek**：分析页支持单轮提问，仅使用今日饮食与目标数据；每日 10 次，咨询记录持久化；
 - 仍待补齐：宏量营养素数据源、20–30 张校园评测照片、百度额度/付费状态。
 
 ## 快速运行
@@ -59,6 +61,18 @@ Windows 10/11 x64，在仓库根目录双击 `start-dev.cmd`，或执行：
 3. 重新运行 `start-dev.cmd`，启动脚本会自动把 `.secrets\baidu.env` 加载到后端环境。
 
 配置完成后，首页“导入照片”会调用百度菜品识别 API。未配置密钥时不会伪造真实结果：后端使用 mock 候选，页面会显示“演示模式”提示；也可以通过环境变量 `RECOGNITION_MODE=mock|baidu|auto` 强制切换。
+
+## 启用 DeepSeek AI 营养师
+
+在仓库本地 `.secrets\llm.env` 中配置：
+
+```dotenv
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=你的DeepSeek密钥
+LLM_MODEL=deepseek-chat
+```
+
+重新运行 `start-dev.cmd` 后会加载这些配置。未配置时 `app.llm.mode=auto` 会回退到 mock（页面显示“演示模式”）；也可用 `LLM_MODE=deepseek|mock` 强制切换。AI 营养师位于底部导航“AI 营养师”（原“分析”页），不再直接作为报表页；原“AI 营养师”运动建议已改名为“今日建议”。
 
 ## 先阅读
 

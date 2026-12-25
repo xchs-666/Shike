@@ -72,7 +72,10 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 | GET | `/api/profile` | 获取当前用户个人资料 |
 | PUT | `/api/profile` | 保存个人资料（性别、出生日期、身高、体重、活动水平、目标类型） |
 | GET | `/api/goals` | BMR/TDEE、推荐每日摄入与推荐营养目标（个人资料不完整时返回空结果） |
-| GET | `/api/consult/advice` | AI 营养师今日建议：摄入 − 基础代谢、维持 / 减肥 / 增肌三套运动方案 |
+| GET | `/api/consult/advice` | 今日建议：摄入 − 基础代谢、维持 / 减肥 / 增肌三套运动方案（规则计算） |
+| POST | `/api/consult` | AI 营养师单轮提问：带入今日记录调用 DeepSeek，成功才计次数 |
+| GET | `/api/consult/quota` | 今日 AI 咨询剩余次数 |
+| GET | `/api/consult/history` | AI 咨询历史，支持 `page`、`size` |
 | POST | `/api/recognition/analyze` | 上传图片（multipart 字段 `image`），返回菜品候选 |
 | POST | `/api/records` | 新增记录：`foodId` 与 `recognitionId` 二选一，服务端重算营养 |
 | GET | `/api/records` | 记录列表，支持 `date`、`page`、`size` |
@@ -83,15 +86,17 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 .\mvnw.cmd test
 ```
 
-当前 29 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名、注册唯一键冲突、Redis 黑名单降级、404/403 异常映射、个人资料读取/保存与完整度判断、BMR/TDEE 与推荐目标计算、AI 营养师「摄入 − 基础代谢」与三种目标运动方案。
+当前 38 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名、注册唯一键冲突、Redis 黑名单降级、404/403 异常映射、个人资料读取/保存与完整度判断、BMR/TDEE 与推荐目标计算、“今日建议”的「摄入 − 基础代谢」与三种目标运动方案、AI 咨询上下文组装、配额退还、失败日志、DeepSeek 请求与错误处理。
 
-## Mock 适配
+## 图片识别与 LLM
 
 `dev` profile 下：
 
 - 识别默认 `app.recognition.mode=auto`：配置了 `BAIDU_API_KEY` / `BAIDU_SECRET_KEY` 时使用百度菜品识别 API，否则回退到 `MockRecognitionClient`，并在响应中返回 `demo=true`；
-- `LlmClient` → `MockLlmClient`
+- AI 营养师默认 `app.llm.mode=auto`：配置了 `LLM_API_KEY` 时使用 DeepSeek 的 OpenAI 兼容接口（`LLM_BASE_URL` / `LLM_MODEL` 可覆盖），否则回退到 `MockLlmClient`；
 
-真实识别密钥放置在仓库本地 `.secrets\baidu.env`（启动脚本会自动加载，已加入 `.gitignore`），也可直接使用同名环境变量。识别接口已实现图片格式/大小校验、Redis 按图片 SHA-256 缓存（7 天）、用户/全局日限流、`recognition_log` 审计与服务端营养重算；识别失败返回 `fallback=true`，不阻断后续手动流程。v0.5 会接真实 LLM。
+真实识别密钥放置在仓库本地 `.secrets\baidu.env`，LLM 配置放在 `.secrets\llm.env`；启动脚本会自动加载到后端环境，两个目录都已加入 `.gitignore`，也可以直接使用同名环境变量。识别接口已实现图片格式/大小校验、Redis 按图片 SHA-256 缓存（7 天）、用户/全局日限流、`recognition_log` 审计与服务端营养重算；识别失败返回 `fallback=true`，不阻断后续手动流程。
 
-AI 营养师当前采用**规则计算**而非外部 LLM：按当日 `diet_record` 汇总食物热量，减去个人资料计算的 BMR，再结合 TDEE 分别为「维持身材 / 减肥 / 增肌」生成可执行的运动方案与预计消耗。个人资料不完整或当天没有记录时会返回引导语，不会编造数据。
+AI 营养师为**单轮咨询**：后端先把今日记录、目标和资料完整度拼成 `TodaySummary`，再交给 DeepSeek 生成回答；用户问题只作为咨询内容。每天每位用户 10 次，只有调用成功才计数，无记录时直接返回引导语且不调用 LLM。每次调用（成功或失败）都写入 `consult_log`，包括上下文、模型、token 数、状态和错误信息，不保存密钥。
+
+“今日建议”仍是独立的规则计算：按当日 `diet_record` 汇总食物热量，减去个人资料计算的 BMR，再结合 TDEE 分别为「维持身材 / 减肥 / 增肌」生成可执行的运动方案与预计消耗。个人资料不完整或当天没有记录时会返回引导语，不会编造数据。

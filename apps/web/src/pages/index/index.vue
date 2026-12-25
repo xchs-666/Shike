@@ -25,9 +25,9 @@
         <text class="quick-title">导入照片</text>
         <text class="quick-sub">AI 识别候选 + 人工确认</text>
       </view>
-      <view class="quick-card" @click="handleAi">
-        <text class="quick-title">AI 营养师</text>
-        <text class="quick-sub">摄入 − BMR 推荐运动</text>
+      <view class="quick-card" @click="goAdvice">
+        <text class="quick-title">今日建议</text>
+        <text class="quick-sub">摄入 − BMR 运动方案</text>
       </view>
     </view>
 
@@ -58,7 +58,7 @@
     </view>
 
     <text class="dev-note">
-      当前已接通登录、记录、照片识别、个人资料、能量估算与 AI 营养师；手动添加和分析报表将在后续迭代接入。
+      当前已接通登录、记录、照片识别、个人资料、能量估算、今日建议与 AI 营养师；手动添加和详细分析报表将在后续迭代接入。
     </text>
   </view>
 </template>
@@ -135,7 +135,7 @@ function goRecognition() {
   uni.navigateTo({ url: '/pages/recognition/recognition' });
 }
 
-function handleAi() {
+function goAdvice() {
   uni.navigateTo({ url: '/pages/consult/consult' });
 }
 </script>

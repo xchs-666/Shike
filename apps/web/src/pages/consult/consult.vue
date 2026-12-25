@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <view class="intro">
-      <text class="intro-title">AI 营养师</text>
+      <text class="intro-title">今日建议</text>
       <text class="intro-sub">用「今日摄入 − 基础代谢」计算能量差额，再换算成今天可执行的运动方案。</text>
     </view>
 
@@ -232,7 +232,7 @@ async function loadAdvice() {
     advice.value = data;
     selectedMode.value = data.defaultMode;
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '加载 AI 营养师建议失败';
+    errorMessage.value = error instanceof Error ? error.message : '加载今日建议失败';
   } finally {
     loading.value = false;
   }

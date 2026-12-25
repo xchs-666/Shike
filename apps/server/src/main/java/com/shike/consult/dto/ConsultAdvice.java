@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * AI 营养师今日建议。
+ * 今日建议。
  *
  * <p>核心口径：intakeMinusBmr = 今日记录食物热量 − 基础代谢 BMR。</p>
  */
