@@ -3,6 +3,8 @@ package com.shike.config;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.shike.food.FoodLibrary;
 import com.shike.food.FoodLibraryMapper;
+import com.shike.profile.UserProfile;
+import com.shike.profile.UserProfileMapper;
 import com.shike.record.DietRecord;
 import com.shike.record.DietRecordMapper;
 import com.shike.user.AppUser;
@@ -36,6 +38,7 @@ public class DemoDataInitializer implements CommandLineRunner {
     private final AppUserMapper appUserMapper;
     private final FoodLibraryMapper foodLibraryMapper;
     private final DietRecordMapper dietRecordMapper;
+    private final UserProfileMapper userProfileMapper;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -56,6 +59,21 @@ public class DemoDataInitializer implements CommandLineRunner {
             demo.setUpdatedAt(now);
             appUserMapper.insert(demo);
             log.info("Created dev demo user: demo");
+        }
+
+        if (userProfileMapper.selectById(demo.getId()) == null) {
+            UserProfile profile = new UserProfile();
+            profile.setUserId(demo.getId());
+            profile.setGender(1);
+            profile.setBirthDate(LocalDate.of(2004, 1, 1));
+            profile.setHeightCm(new BigDecimal("175.0"));
+            profile.setWeightKg(new BigDecimal("65.0"));
+            profile.setActivityLevel(2);
+            profile.setGoalType(2);
+            profile.setCreatedAt(now);
+            profile.setUpdatedAt(now);
+            userProfileMapper.insert(profile);
+            log.info("Created dev demo profile for demo");
         }
 
         FoodLibrary food = foodLibraryMapper.selectList(

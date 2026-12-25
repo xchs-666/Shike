@@ -25,6 +25,12 @@
       }
     },
     {
+      "path": "pages/consult/consult",
+      "style": {
+        "navigationBarTitleText": "AI 营养师"
+      }
+    },
+    {
       "path": "pages/analysis/analysis",
       "style": {
         "navigationBarTitleText": "分析"

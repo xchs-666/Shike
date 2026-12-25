@@ -120,3 +120,46 @@ export interface GoalData {
   profileComplete: boolean;
   calorieFloorApplied: boolean;
 }
+
+export type ExerciseKind = 'CARDIO' | 'STRENGTH' | 'MOBILITY';
+
+export type ExerciseIntensity = 'LOW' | 'MODERATE' | 'HIGH';
+
+export interface ExerciseRecommendation {
+  name: string;
+  kind: ExerciseKind;
+  intensity: ExerciseIntensity;
+  durationMinutes: number;
+  estimatedBurnKcal: number;
+  frequency: string;
+  description: string;
+}
+
+export interface ConsultModeAdvice {
+  mode: GoalType;
+  title: string;
+  available: boolean;
+  targetCalories: number | null;
+  intakeGapKcal: number | null;
+  overTargetKcal: number | null;
+  exerciseBurnTargetKcal: number | null;
+  summary: string;
+  weeklyPlan: string | null;
+  exercises: ExerciseRecommendation[];
+}
+
+export interface ConsultAdvice {
+  date: string;
+  defaultMode: GoalType;
+  profileComplete: boolean;
+  hasRecords: boolean;
+  message: string;
+  recordCount: number;
+  intakeCalories: number;
+  bmr: number | null;
+  tdee: number | null;
+  weightKg: number | null;
+  intakeMinusBmr: number | null;
+  modes: ConsultModeAdvice[];
+  disclaimer: string;
+}
