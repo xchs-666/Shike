@@ -26,7 +26,9 @@ public class AppUser {
     private String nickname;
     private String avatarUrl;
     private Integer status;
+    private String role;
     private LocalDateTime lastLoginAt;
+    private LocalDateTime lastActiveAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

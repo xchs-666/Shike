@@ -39,12 +39,12 @@ public class ConsultController {
             @AuthenticationPrincipal AuthPrincipal principal,
             @Valid @RequestBody ConsultRequest request
     ) {
-        return ApiResponse.ok(consultService.chat(principal.userId(), request));
+        return ApiResponse.ok(consultService.chat(principal.userId(), principal.isAdmin(), request));
     }
 
     @GetMapping("/quota")
     public ApiResponse<ConsultQuotaData> quota(@AuthenticationPrincipal AuthPrincipal principal) {
-        return ApiResponse.ok(consultService.quota(principal.userId()));
+        return ApiResponse.ok(consultService.quota(principal.userId(), principal.isAdmin()));
     }
 
     @GetMapping("/history")

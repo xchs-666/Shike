@@ -44,6 +44,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8081
 | 记录列表 | `pages/records/records` | 已接后端，支持日期切换 |
 | 今日建议 | `pages/consult/consult` | 已接后端：今日摄入 − 基础代谢，按维持 / 减肥 / 增肌推荐运动方案 |
 | AI 营养师 | `pages/analysis/analysis` | 已接后端：基于今日记录与 DeepSeek 的单轮对话，展示咨询额度和历史 |
+| 意见反馈 | `pages/feedback/feedback` | 已接后端：提交问题/建议并查看官方回复 |
 | 我的 | `pages/profile/profile` | 已接后端，支持个人资料填写保存、BMR/TDEE 能量估算与退出 |
 
 演示账号：`demo` / `ShikeDemo#2026`。

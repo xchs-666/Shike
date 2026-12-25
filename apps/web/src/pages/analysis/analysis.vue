@@ -113,9 +113,15 @@ const loading = ref(false);
 const errorMessage = ref('');
 let localId = 0;
 
-const quotaExhausted = computed(() => quota.value !== null && quota.value.remaining <= 0);
+const quotaExhausted = computed(
+  () => quota.value !== null && !quota.value.unlimited && quota.value.remaining <= 0,
+);
 const quotaLabel = computed(() =>
-  quota.value ? `今日还可咨询 ${quota.value.remaining} 次` : '正在读取咨询次数',
+  quota.value
+    ? quota.value.unlimited
+      ? '管理员 · 不限次'
+      : `今日还可咨询 ${quota.value.remaining} 次`
+    : '正在读取咨询次数',
 );
 const canSend = computed(
   () => !sending.value && question.value.trim().length > 0 && !quotaExhausted.value,
@@ -252,7 +258,7 @@ async function sendQuestion(): Promise<void> {
       createdAt: new Date().toISOString(),
       model: data.model,
     });
-    if (quota.value) {
+    if (quota.value && !quota.value.unlimited) {
       quota.value = {
         ...quota.value,
         remaining: data.remainingQuota,

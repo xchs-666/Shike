@@ -1279,6 +1279,9 @@ components:
           type: integer
         remaining:
           type: integer
+        unlimited:
+          type: boolean
+          description: 管理员为 true，且 remaining 为 -1 表示不限次
 
     ConsultItem:
       type: object

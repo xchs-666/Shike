@@ -7,6 +7,7 @@ public record UserResponse(
         String username,
         String nickname,
         String avatarUrl,
+        String role,
         OffsetDateTime createdAt
 ) {
 }

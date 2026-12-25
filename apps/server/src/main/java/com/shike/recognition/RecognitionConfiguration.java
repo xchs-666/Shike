@@ -1,5 +1,6 @@
 package com.shike.recognition;
 
+import com.shike.admin.config.SystemConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -15,27 +16,20 @@ public class RecognitionConfiguration {
 
     private final RecognitionProperties properties;
     private final StringRedisTemplate redisTemplate;
+    private final SystemConfigService systemConfigService;
 
     @Bean
     public DishRecognitionClient dishRecognitionClient() {
         String mode = properties.getMode() == null ? "auto" : properties.getMode().trim().toLowerCase(Locale.ROOT);
         if ("mock".equals(mode)) {
             log.warn("图片识别使用 mock 实现（app.recognition.mode=mock）");
-            return new MockRecognitionClient();
-        }
-        if ("baidu".equals(mode) || ("auto".equals(mode) && properties.baiduConfigured())) {
-            if (!properties.baiduConfigured()) {
-                throw new IllegalStateException(
-                        "app.recognition.mode=baidu，但未配置 BAIDU_API_KEY / BAIDU_SECRET_KEY"
-                );
-            }
-            log.info("图片识别使用百度菜品识别 API");
-            return new BaiduDishRecognitionClient(properties, redisTemplate);
-        }
-        if (!"auto".equals(mode)) {
+        } else if ("baidu".equals(mode)) {
+            log.info("图片识别固定使用百度菜品识别 API（密钥以网络配置为准）");
+        } else if (!"auto".equals(mode)) {
             throw new IllegalStateException("未知的 app.recognition.mode: " + properties.getMode());
+        } else {
+            log.info("图片识别使用 auto 模式：按网络配置中的百度密钥自动选择百度或 mock");
         }
-        log.warn("未配置 BAIDU_API_KEY / BAIDU_SECRET_KEY，图片识别回退到 mock 实现");
-        return new MockRecognitionClient();
+        return new ConfigAwareRecognitionClient(properties, redisTemplate, systemConfigService);
     }
 }

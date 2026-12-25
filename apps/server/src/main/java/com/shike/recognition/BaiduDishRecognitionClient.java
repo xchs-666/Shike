@@ -1,6 +1,7 @@
 package com.shike.recognition;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.shike.admin.config.SystemConfigService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -29,10 +30,20 @@ public class BaiduDishRecognitionClient implements DishRecognitionClient {
     private final RecognitionProperties properties;
     private final StringRedisTemplate redisTemplate;
     private final RestClient restClient;
+    private final SystemConfigService systemConfigService;
 
     public BaiduDishRecognitionClient(RecognitionProperties properties, StringRedisTemplate redisTemplate) {
+        this(properties, redisTemplate, null);
+    }
+
+    public BaiduDishRecognitionClient(
+            RecognitionProperties properties,
+            StringRedisTemplate redisTemplate,
+            SystemConfigService systemConfigService
+    ) {
         this.properties = properties;
         this.redisTemplate = redisTemplate;
+        this.systemConfigService = systemConfigService;
 
         int timeoutMillis = Math.max(1, properties.getBaidu().getTimeoutSeconds()) * 1000;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
@@ -43,6 +54,12 @@ public class BaiduDishRecognitionClient implements DishRecognitionClient {
 
     @Override
     public List<RecognitionCandidate> analyze(byte[] image, int topNum) {
+        if (apiKey().isBlank() || secretKey().isBlank()) {
+            throw new RecognitionException(
+                    "BAIDU_NOT_CONFIGURED",
+                    "百度识别密钥未配置"
+            );
+        }
         String accessToken = getAccessToken();
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("image", Base64.getEncoder().encodeToString(image));
@@ -116,8 +133,8 @@ public class BaiduDishRecognitionClient implements DishRecognitionClient {
 
         URI uri = UriComponentsBuilder.fromUriString(properties.getBaidu().getTokenUrl())
                 .queryParam("grant_type", "client_credentials")
-                .queryParam("client_id", properties.getBaidu().getApiKey())
-                .queryParam("client_secret", properties.getBaidu().getSecretKey())
+                .queryParam("client_id", apiKey())
+                .queryParam("client_secret", secretKey())
                 .build()
                 .encode()
                 .toUri();
@@ -149,6 +166,27 @@ public class BaiduDishRecognitionClient implements DishRecognitionClient {
         long ttlSeconds = Math.max(60L, expiresIn - 300L);
         redisTemplate.opsForValue().set(TOKEN_KEY, accessToken, Duration.ofSeconds(ttlSeconds));
         return accessToken;
+    }
+
+    private String apiKey() {
+        String configured = configValue("baidu.api-key");
+        return configured == null || configured.isBlank()
+                ? properties.getBaidu().getApiKey()
+                : configured;
+    }
+
+    private String secretKey() {
+        String configured = configValue("baidu.secret-key");
+        return configured == null || configured.isBlank()
+                ? properties.getBaidu().getSecretKey()
+                : configured;
+    }
+
+    private String configValue(String key) {
+        if (systemConfigService == null) {
+            return null;
+        }
+        return systemConfigService.get(key);
     }
 
     private BigDecimal parseDecimal(JsonNode node) {

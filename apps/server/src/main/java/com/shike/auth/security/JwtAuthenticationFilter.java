@@ -1,6 +1,7 @@
 package com.shike.auth.security;
 
 import io.jsonwebtoken.JwtException;
+import com.shike.user.OnlinePresenceService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final TokenBlacklistService tokenBlacklistService;
+    private final OnlinePresenceService onlinePresenceService;
 
     @Override
     protected void doFilterInternal(
@@ -36,15 +38,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 JwtService.JwtPayload payload = jwtService.parse(token);
                 if (!tokenBlacklistService.isBlacklisted(payload.jwtId())) {
-                    AuthPrincipal principal = new AuthPrincipal(payload.userId(), payload.username());
+                    AuthPrincipal principal = new AuthPrincipal(
+                            payload.userId(),
+                            payload.username(),
+                            payload.role()
+                    );
+                    String authority = "ROLE_" + payload.role().toUpperCase();
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     principal,
                                     null,
-                                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                                    List.of(new SimpleGrantedAuthority(authority))
                             );
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
+                    onlinePresenceService.touch(principal.userId());
                 }
             } catch (JwtException | IllegalArgumentException ignored) {
                 SecurityContextHolder.clearContext();

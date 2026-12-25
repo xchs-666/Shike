@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shike.analysis.EnergyCalculator;
 import com.shike.analysis.EnergyResult;
+import com.shike.admin.config.SystemConfigService;
 import com.shike.common.api.ErrorCode;
 import com.shike.common.exception.ApiException;
 import com.shike.consult.dto.ConsultData;
@@ -58,23 +59,31 @@ public class ConsultService {
     private final DietRecordMapper dietRecordMapper;
     private final LlmClient llmClient;
     private final LlmProperties llmProperties;
+    private final SystemConfigService systemConfigService;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final ConsultLogMapper consultLogMapper;
 
-    public ConsultData chat(Long userId, ConsultRequest request) {
-        return chat(userId, request, LocalDate.now(APP_ZONE));
+    public ConsultData chat(Long userId, boolean admin, ConsultRequest request) {
+        return chat(userId, admin, request, LocalDate.now(APP_ZONE));
     }
 
     ConsultData chat(Long userId, ConsultRequest request, LocalDate date) {
+        return chat(userId, false, request, date);
+    }
+
+    ConsultData chat(Long userId, boolean admin, ConsultRequest request, LocalDate date) {
         String question = request.question() == null ? "" : request.question().trim();
         if (question.isEmpty()) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "请输入你想咨询的问题");
         }
 
         List<DietRecord> records = findRecords(userId, date);
-        int limit = Math.max(1, llmProperties.getUserDailyLimit());
+        int limit = dailyLimit();
         if (records.isEmpty()) {
+            if (admin) {
+                return new ConsultData(NO_RECORD_ANSWER, date, -1, null);
+            }
             int used = currentUsed(userId, date);
             return new ConsultData(NO_RECORD_ANSWER, date, Math.max(0, limit - used), null);
         }
@@ -84,7 +93,7 @@ public class ConsultService {
         TodaySummary summary = buildSummary(date, profile, energy, records);
         String contextJson = serializeContext(summary);
 
-        long reserved = reserveQuota(userId, date, limit);
+        long reserved = admin ? -1L : reserveQuota(userId, date, limit);
         boolean succeeded = false;
         try {
             LlmResult result = llmClient.chat(buildSystemPrompt(summary, contextJson), question);
@@ -95,26 +104,34 @@ public class ConsultService {
             saveLog(userId, question, answer, contextJson, result.model(),
                     result.promptTokens(), result.completionTokens(), STATUS_SUCCESS, null);
             succeeded = true;
-            return new ConsultData(answer, date, (int) Math.max(0, limit - reserved), result.model());
+            int remaining = admin ? -1 : (int) Math.max(0, limit - reserved);
+            return new ConsultData(answer, date, remaining, result.model());
         } catch (LlmException exception) {
             log.warn("AI consult failed: {}", exception.getMessage());
             saveFailedLog(userId, question, contextJson, exception.getMessage());
             throw new ApiException(ErrorCode.AI_UNAVAILABLE, "AI 营养师暂时无法回答，请稍后重试");
         } finally {
-            if (!succeeded) {
+            if (!succeeded && !admin) {
                 releaseQuota(userId, date);
             }
         }
     }
 
-    public ConsultQuotaData quota(Long userId) {
-        return quota(userId, LocalDate.now(APP_ZONE));
+    public ConsultQuotaData quota(Long userId, boolean admin) {
+        return quota(userId, admin, LocalDate.now(APP_ZONE));
     }
 
     ConsultQuotaData quota(Long userId, LocalDate date) {
-        int limit = Math.max(1, llmProperties.getUserDailyLimit());
+        return quota(userId, false, date);
+    }
+
+    ConsultQuotaData quota(Long userId, boolean admin, LocalDate date) {
+        int limit = dailyLimit();
+        if (admin) {
+            return new ConsultQuotaData(date, limit, 0, -1, true);
+        }
         int used = currentUsed(userId, date);
-        return new ConsultQuotaData(date, limit, used, Math.max(0, limit - used));
+        return new ConsultQuotaData(date, limit, used, Math.max(0, limit - used), false);
     }
 
     public ConsultHistoryData history(Long userId, int page, int size) {
@@ -275,6 +292,13 @@ public class ConsultService {
             log.warn("Invalid consult quota value in Redis");
             return 0;
         }
+    }
+
+    private int dailyLimit() {
+        return Math.max(1, systemConfigService.getInt(
+                "consult.user-daily-limit",
+                llmProperties.getUserDailyLimit()
+        ));
     }
 
     private long reserveQuota(Long userId, LocalDate date, int limit) {

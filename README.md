@@ -50,9 +50,17 @@ Windows 10/11 x64，在仓库根目录双击 `start-dev.cmd`，或执行：
 .\stop-dev.cmd
 ```
 
+启动独立管理后台（需要后端已启动，管理端端口 5174）：
+
+```powershell
+.\start-admin.cmd
+```
+
 详细说明和手动命令见 [本地开发环境说明](docs/本地开发环境.md)。
 
 演示账号：`demo` / `ShikeDemo#2026`。
+
+管理后台账号：`admin` / `ShikeAdmin#2026`。
 
 ## 启用真实 AI 照片识别
 
@@ -73,6 +81,10 @@ LLM_MODEL=deepseek-chat
 ```
 
 重新运行 `start-dev.cmd` 后会加载这些配置。未配置时 `app.llm.mode=auto` 会回退到 mock（页面显示“演示模式”）；也可用 `LLM_MODE=deepseek|mock` 强制切换。AI 营养师位于底部导航“AI 营养师”（原“分析”页），不再直接作为报表页；原“AI 营养师”运动建议已改名为“今日建议”。
+
+## 管理后台
+
+独立管理端 <http://127.0.0.1:5174>，包含用户管理（实时在线状态）、操作日志、用户统计分类、网络配置、用户反馈、更新日志和数据可视化。管理员 AI 咨询不限次，普通用户每日次数可在后台配置。接口契约见 [管理后台 API](docs/admin/admin-console-api.md)。
 
 ## 先阅读
 

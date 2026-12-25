@@ -233,6 +233,14 @@
       <text class="action-text">手动营养目标、每日分析和微信登录将在后续迭代接入。</text>
     </view>
 
+    <view class="card feedback-card" @click="goFeedback">
+      <view class="feedback-copy">
+        <text class="feedback-title">意见反馈</text>
+        <text class="feedback-sub">遇到问题或有建议？告诉我们，我们会及时处理。</text>
+      </view>
+      <text class="feedback-arrow">→</text>
+    </view>
+
     <button class="logout-button" @click="handleLogout">退出登录</button>
   </view>
 </template>
@@ -488,6 +496,10 @@ async function handleRefreshEnergy() {
   if (!energyError.value) {
     uni.showToast({ title: '已刷新', icon: 'none' });
   }
+}
+
+function goFeedback() {
+  uni.navigateTo({ url: '/pages/feedback/feedback' });
 }
 
 function handleLogout() {
@@ -960,6 +972,41 @@ function handleLogout() {
   font-size: 12px;
   line-height: 1.7;
   color: #6b7280;
+}
+
+.feedback-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 18px;
+}
+
+.feedback-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.feedback-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f6f4a;
+}
+
+.feedback-sub {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+.feedback-arrow {
+  flex: 0 0 auto;
+  color: #2f9e6e;
+  font-size: 18px;
 }
 
 .logout-button {

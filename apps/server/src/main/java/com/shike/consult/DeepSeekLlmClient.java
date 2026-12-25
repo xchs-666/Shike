@@ -2,6 +2,7 @@ package com.shike.consult;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.shike.admin.config.SystemConfigService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,30 +17,46 @@ public class DeepSeekLlmClient implements LlmClient {
 
     private final RestClient restClient;
     private final LlmProperties properties;
+    private final SystemConfigService systemConfigService;
 
     public DeepSeekLlmClient(RestClient restClient, LlmProperties properties) {
+        this(restClient, properties, null);
+    }
+
+    public DeepSeekLlmClient(
+            RestClient restClient,
+            LlmProperties properties,
+            SystemConfigService systemConfigService
+    ) {
         this.restClient = restClient;
         this.properties = properties;
+        this.systemConfigService = systemConfigService;
     }
 
     @Override
     public LlmResult chat(String systemPrompt, String userPrompt) {
+        String model = resolveModel();
+        String apiKey = resolveApiKey();
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new LlmException("AI 服务密钥未配置");
+        }
+        String endpoint = resolveBaseUrl() + "/chat/completions";
         ChatRequest request = new ChatRequest(
-                properties.getModel(),
+                model,
                 List.of(
                         new ChatMessage("system", systemPrompt),
                         new ChatMessage("user", userPrompt)
                 ),
                 properties.getTemperature(),
-                properties.getMaxTokens(),
+                resolveMaxTokens(),
                 false
         );
 
         ChatResponse response;
         try {
             response = restClient.post()
-                    .uri("/chat/completions")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.getApiKey())
+                    .uri(endpoint)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
                     .accept(MediaType.APPLICATION_JSON)
                     .body(request)
@@ -63,15 +80,54 @@ public class DeepSeekLlmClient implements LlmClient {
         }
 
         Usage usage = response.usage();
-        String model = response.model() == null || response.model().isBlank()
-                ? properties.getModel()
+        String returnedModel = response.model() == null || response.model().isBlank()
+                ? model
                 : response.model();
         return new LlmResult(
                 answer.trim(),
-                model,
+                returnedModel,
                 usage == null ? null : usage.promptTokens(),
                 usage == null ? null : usage.completionTokens()
         );
+    }
+
+    private String configValue(String key) {
+        if (systemConfigService == null) {
+            return null;
+        }
+        return systemConfigService.get(key);
+    }
+
+    private String resolveBaseUrl() {
+        String configured = configValue("llm.base-url");
+        String base = configured == null || configured.isBlank()
+                ? properties.getBaseUrl()
+                : configured.trim();
+        while (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base;
+    }
+
+    private String resolveModel() {
+        String configured = configValue("llm.model");
+        return configured == null || configured.isBlank()
+                ? properties.getModel()
+                : configured.trim();
+    }
+
+    private String resolveApiKey() {
+        String configured = configValue("llm.api-key");
+        return configured == null || configured.isBlank()
+                ? properties.getApiKey()
+                : configured;
+    }
+
+    private int resolveMaxTokens() {
+        if (systemConfigService != null) {
+            return Math.max(1, systemConfigService.getInt("llm.max-tokens", properties.getMaxTokens()));
+        }
+        return properties.getMaxTokens();
     }
 
     private record ChatRequest(

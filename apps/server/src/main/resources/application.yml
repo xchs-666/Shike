@@ -46,6 +46,8 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  admin:
+    config-master-key: ${SYSTEM_CONFIG_MASTER_KEY:shike-dev-config-master-key-0123456789abcdef}
   jwt:
     secret: ${JWT_SECRET:shike-dev-jwt-secret-change-me-0123456789abcdefghijklmnopqrstuvwxyz}
     expiration: 168h

@@ -55,10 +55,27 @@ public class DemoDataInitializer implements CommandLineRunner {
             demo.setPasswordHash(passwordEncoder.encode("ShikeDemo#2026"));
             demo.setNickname("演示用户");
             demo.setStatus(1);
+            demo.setRole("USER");
             demo.setCreatedAt(now);
             demo.setUpdatedAt(now);
             appUserMapper.insert(demo);
             log.info("Created dev demo user: demo");
+        }
+
+        AppUser admin = appUserMapper.selectOne(
+                Wrappers.lambdaQuery(AppUser.class).eq(AppUser::getUsername, "admin")
+        );
+        if (admin == null) {
+            admin = new AppUser();
+            admin.setUsername("admin");
+            admin.setPasswordHash(passwordEncoder.encode("ShikeAdmin#2026"));
+            admin.setNickname("系统管理员");
+            admin.setStatus(1);
+            admin.setRole("ADMIN");
+            admin.setCreatedAt(now);
+            admin.setUpdatedAt(now);
+            appUserMapper.insert(admin);
+            log.info("Created dev admin user: admin");
         }
 
         if (userProfileMapper.selectById(demo.getId()) == null) {

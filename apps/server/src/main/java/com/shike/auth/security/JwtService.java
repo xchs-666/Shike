@@ -29,12 +29,13 @@ public class JwtService {
         this.expiration = properties.getExpiration();
     }
 
-    public IssuedToken issue(Long userId, String username) {
+    public IssuedToken issue(Long userId, String username, String role) {
         Instant now = Instant.now();
         Instant expiresAt = now.plus(expiration);
         String token = Jwts.builder()
                 .subject(username)
                 .claim("uid", userId)
+                .claim("role", role == null ? "USER" : role)
                 .id(UUID.randomUUID().toString())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
@@ -56,9 +57,14 @@ public class JwtService {
         if (claims.getId() == null || claims.getSubject() == null || claims.getExpiration() == null) {
             throw new JwtException("missing token claims");
         }
+        String role = claims.get("role", String.class);
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        }
         return new JwtPayload(
                 number.longValue(),
                 claims.getSubject(),
+                role,
                 claims.getId(),
                 claims.getExpiration().toInstant()
         );
@@ -67,6 +73,6 @@ public class JwtService {
     public record IssuedToken(String token, Instant expiresAt) {
     }
 
-    public record JwtPayload(Long userId, String username, String jwtId, Instant expiresAt) {
+    public record JwtPayload(Long userId, String username, String role, String jwtId, Instant expiresAt) {
     }
 }

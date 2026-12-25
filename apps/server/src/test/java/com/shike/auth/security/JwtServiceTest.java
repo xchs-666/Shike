@@ -21,12 +21,13 @@ class JwtServiceTest {
         properties.setExpiration(Duration.ofHours(1));
 
         JwtService jwtService = new JwtService(properties);
-        JwtService.IssuedToken issuedToken = jwtService.issue(9L, "demo");
+        JwtService.IssuedToken issuedToken = jwtService.issue(9L, "demo", "ADMIN");
 
         JwtService.JwtPayload payload = jwtService.parse(issuedToken.token());
 
         assertEquals(9L, payload.userId());
         assertEquals("demo", payload.username());
+        assertEquals("ADMIN", payload.role());
         assertNotNull(payload.jwtId());
         assertTrue(payload.expiresAt().isAfter(Instant.now()));
     }

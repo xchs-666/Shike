@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shike.admin.user.AdminUserMapper">
+
+    <select id="selectAdminUserPage" resultType="com.shike.admin.dto.AdminUserRow">
+        SELECT u.id,
+               u.username,
+               u.nickname,
+               u.avatar_url,
+               u.role,
+               u.status,
+               p.gender,
+               p.goal_type,
+               p.birth_date,
+               (SELECT COUNT(*) FROM diet_record r WHERE r.user_id = u.id)   AS record_count,
+               (SELECT COUNT(*) FROM user_feedback f WHERE f.user_id = u.id) AS feedback_count,
+               u.last_login_at,
+               u.created_at
+        FROM app_user u
+                 LEFT JOIN user_profile p ON p.user_id = u.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (u.username LIKE CONCAT('%', #{keyword}, '%') OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="role != null and role != ''">
+                AND u.role = #{role}
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM diet_record WHERE user_id = #{userId}
+    </select>
+
+    <select id="countFeedback" resultType="long">
+        SELECT COUNT(*) FROM user_feedback WHERE user_id = #{userId}
+    </select>
+
+    <select id="countConsult" resultType="long">
+        SELECT COUNT(*) FROM consult_log WHERE user_id = #{userId}
+    </select>
+
+</mapper>

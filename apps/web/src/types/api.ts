@@ -10,6 +10,7 @@ export interface User {
   username: string | null;
   nickname: string;
   avatarUrl: string | null;
+  role?: 'USER' | 'ADMIN' | string;
   createdAt: string;
 }
 
@@ -176,6 +177,7 @@ export interface ConsultQuotaData {
   limit: number;
   used: number;
   remaining: number;
+  unlimited: boolean;
 }
 
 export interface ConsultItem {
@@ -188,6 +190,36 @@ export interface ConsultItem {
 
 export interface ConsultHistoryData {
   items: ConsultItem[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export type FeedbackStatus = 'PENDING' | 'PROCESSING' | 'RESOLVED' | 'CLOSED';
+
+export type FeedbackCategory = 'BUG' | 'FEATURE' | 'CONTENT' | 'ACCOUNT' | 'OTHER';
+
+export interface FeedbackSubmitRequest {
+  category: FeedbackCategory;
+  content: string;
+  contact?: string;
+  images?: string[];
+}
+
+export interface FeedbackItem {
+  id: number;
+  category: FeedbackCategory;
+  content: string;
+  contact: string | null;
+  images: string[] | null;
+  status: FeedbackStatus;
+  reply: string | null;
+  createdAt: string;
+  repliedAt: string | null;
+}
+
+export interface FeedbackListData {
+  items: FeedbackItem[];
   total: number;
   page: number;
   size: number;

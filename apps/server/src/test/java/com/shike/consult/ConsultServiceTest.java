@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.shike.analysis.EnergyCalculator;
 import com.shike.analysis.EnergyResult;
+import com.shike.admin.config.SystemConfigService;
 import com.shike.common.api.ErrorCode;
 import com.shike.common.exception.ApiException;
 import com.shike.consult.dto.ConsultData;
@@ -43,6 +44,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -75,6 +77,9 @@ class ConsultServiceTest {
     @Mock
     private ConsultLogMapper consultLogMapper;
 
+    @Mock
+    private SystemConfigService systemConfigService;
+
     private LlmProperties properties;
     private ObjectMapper objectMapper;
     private ConsultService service;
@@ -92,10 +97,12 @@ class ConsultServiceTest {
                 dietRecordMapper,
                 llmClient,
                 properties,
+                systemConfigService,
                 redisTemplate,
                 objectMapper,
                 consultLogMapper
         );
+        lenient().when(systemConfigService.getInt("consult.user-daily-limit", 10)).thenReturn(10);
     }
 
     @Test
@@ -200,6 +207,29 @@ class ConsultServiceTest {
         assertEquals(10, data.limit());
         assertEquals(3, data.used());
         assertEquals(7, data.remaining());
+        assertEquals(false, data.unlimited());
+    }
+
+    @Test
+    void adminChatDoesNotConsumeQuota() {
+        stubSummaryInputs();
+        when(llmClient.chat(anyString(), eq("管理员问一句")))
+                .thenReturn(new LlmResult("管理员回答", "deepseek-chat", 100, 50));
+
+        ConsultData data = service.chat(USER_ID, true, new ConsultRequest("管理员问一句"), TODAY);
+
+        assertEquals(-1, data.remainingQuota());
+        assertEquals("管理员回答", data.answer());
+        verifyNoInteractions(redisTemplate);
+    }
+
+    @Test
+    void adminQuotaIsUnlimited() {
+        ConsultQuotaData data = service.quota(USER_ID, true, TODAY);
+
+        assertEquals(-1, data.remaining());
+        assertEquals(true, data.unlimited());
+        verifyNoInteractions(redisTemplate);
     }
 
     @Test

@@ -51,6 +51,7 @@ public class AuthService {
                         : request.nickname().trim()
         );
         user.setStatus(1);
+        user.setRole("USER");
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
         try {
@@ -76,6 +77,7 @@ public class AuthService {
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         user.setLastLoginAt(now);
+        user.setLastActiveAt(now);
         user.setUpdatedAt(now);
         appUserMapper.updateById(user);
         return issue(user);
@@ -90,7 +92,8 @@ public class AuthService {
     }
 
     private AuthData issue(AppUser user) {
-        JwtService.IssuedToken issuedToken = jwtService.issue(user.getId(), user.getUsername());
+        String role = user.getRole() == null ? "USER" : user.getRole();
+        JwtService.IssuedToken issuedToken = jwtService.issue(user.getId(), user.getUsername(), role);
         return new AuthData(
                 issuedToken.token(),
                 issuedToken.expiresAt().atZone(APP_ZONE).toOffsetDateTime(),
@@ -104,6 +107,7 @@ public class AuthService {
                 user.getUsername(),
                 user.getNickname(),
                 user.getAvatarUrl(),
+                user.getRole() == null ? "USER" : user.getRole(),
                 user.getCreatedAt() == null
                         ? null
                         : ZonedDateTime.of(user.getCreatedAt(), ZoneOffset.UTC)

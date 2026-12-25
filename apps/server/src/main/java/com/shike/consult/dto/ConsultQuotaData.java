@@ -6,6 +6,7 @@ public record ConsultQuotaData(
         LocalDate date,
         int limit,
         int used,
-        int remaining
+        int remaining,
+        boolean unlimited
 ) {
 }
