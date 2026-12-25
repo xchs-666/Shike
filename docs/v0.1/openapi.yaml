@@ -612,6 +612,26 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/consult/advice:
+    get:
+      tags: [Consult]
+      summary: AI 营养师今日建议（摄入 − 基础代谢 + 维持 / 减肥 / 增肌运动方案）
+      responses:
+        '200':
+          description: 今日建议
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ConsultAdvice'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1291,6 +1311,96 @@ components:
           type: integer
         size:
           type: integer
+
+    ConsultAdvice:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        defaultMode:
+          type: string
+          enum: [MAINTAIN, LOSE, GAIN]
+        profileComplete:
+          type: boolean
+        hasRecords:
+          type: boolean
+        message:
+          type: string
+        recordCount:
+          type: integer
+        intakeCalories:
+          type: number
+        bmr:
+          type: number
+          nullable: true
+        tdee:
+          type: number
+          nullable: true
+        weightKg:
+          type: number
+          nullable: true
+        intakeMinusBmr:
+          type: number
+          nullable: true
+        modes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsultModeAdvice'
+        disclaimer:
+          type: string
+
+    ConsultModeAdvice:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [MAINTAIN, LOSE, GAIN]
+        title:
+          type: string
+        available:
+          type: boolean
+        targetCalories:
+          type: integer
+          nullable: true
+        intakeGapKcal:
+          type: integer
+          nullable: true
+        overTargetKcal:
+          type: integer
+          nullable: true
+        exerciseBurnTargetKcal:
+          type: integer
+          nullable: true
+        summary:
+          type: string
+        weeklyPlan:
+          type: string
+          nullable: true
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExerciseRecommendation'
+
+    ExerciseRecommendation:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [CARDIO, STRENGTH, MOBILITY]
+        intensity:
+          type: string
+          enum: [LOW, MODERATE, HIGH]
+        durationMinutes:
+          type: integer
+        estimatedBurnKcal:
+          type: integer
+        frequency:
+          type: string
+        description:
+          type: string
 
     HealthData:
       type: object

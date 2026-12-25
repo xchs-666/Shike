@@ -27,7 +27,7 @@
       </view>
       <view class="quick-card" @click="handleAi">
         <text class="quick-title">AI 营养师</text>
-        <text class="quick-sub">只基于当日记录</text>
+        <text class="quick-sub">摄入 − BMR 推荐运动</text>
       </view>
     </view>
 
@@ -58,7 +58,7 @@
     </view>
 
     <text class="dev-note">
-      当前为 v0.1 骨架预览：登录、记录列表、导入照片识别已接通；手动添加、分析和 AI 咨询将在后续迭代接入。
+      当前已接通登录、记录、照片识别、个人资料、能量估算与 AI 营养师；手动添加和分析报表将在后续迭代接入。
     </text>
   </view>
 </template>
@@ -136,7 +136,7 @@ function goRecognition() {
 }
 
 function handleAi() {
-  uni.showToast({ title: 'AI 营养师将在 v0.5 上线', icon: 'none' });
+  uni.navigateTo({ url: '/pages/consult/consult' });
 }
 </script>
 

@@ -35,11 +35,19 @@ public class EnergyCalculator {
     private static final BigDecimal NINE = new BigDecimal("9");
 
     public EnergyResult calculate(ProfileData profile) {
-        return calculate(profile, LocalDate.now(APP_ZONE));
+        return calculate(profile, LocalDate.now(APP_ZONE), profile.goalType());
     }
 
     public EnergyResult calculate(ProfileData profile, LocalDate today) {
-        if (!isComplete(profile)) {
+        return calculate(profile, today, profile.goalType());
+    }
+
+    /**
+     * 按指定目标类型计算推荐值。AI 营养师需要同时展示维持 / 减肥 / 增肌三种方案，
+     * 因此不能只依赖个人资料里保存的目标类型。
+     */
+    public EnergyResult calculate(ProfileData profile, LocalDate today, GoalType goalType) {
+        if (!isComplete(profile) || goalType == null) {
             return EnergyResult.incomplete();
         }
 
@@ -61,7 +69,7 @@ public class EnergyCalculator {
         }
         BigDecimal tdeeRaw = bmrRaw.multiply(activityFactor);
 
-        BigDecimal targetRaw = switch (profile.goalType()) {
+        BigDecimal targetRaw = switch (goalType) {
             case LOSE -> tdeeRaw.subtract(GOAL_DELTA);
             case GAIN -> tdeeRaw.add(GOAL_DELTA);
             case MAINTAIN -> tdeeRaw;

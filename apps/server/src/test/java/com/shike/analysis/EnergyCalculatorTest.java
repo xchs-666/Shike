@@ -110,6 +110,22 @@ class EnergyCalculatorTest {
         assertFalse(result.calorieFloorApplied());
     }
 
+    @Test
+    void calculatesTargetForEachGoalWithoutChangingBmrOrTdee() {
+        ProfileData profile = profile(Gender.MALE, LocalDate.of(2004, 1, 1),
+                "175.0", "70.0", 3, GoalType.MAINTAIN, true);
+
+        EnergyResult maintain = calculator.calculate(profile, TODAY, GoalType.MAINTAIN);
+        EnergyResult lose = calculator.calculate(profile, TODAY, GoalType.LOSE);
+        EnergyResult gain = calculator.calculate(profile, TODAY, GoalType.GAIN);
+
+        assertEquals(2618, maintain.recommendedCalories());
+        assertEquals(2318, lose.recommendedCalories());
+        assertEquals(2918, gain.recommendedCalories());
+        assertEquals(maintain.bmr(), lose.bmr());
+        assertEquals(maintain.tdee(), gain.tdee());
+    }
+
     private ProfileData profile(
             Gender gender,
             LocalDate birthDate,
