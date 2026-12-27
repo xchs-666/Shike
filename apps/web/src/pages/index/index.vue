@@ -5,7 +5,15 @@
         <text class="greeting">{{ greeting }}，{{ displayName }}</text>
         <text class="date-text">{{ todayLabel }}</text>
       </view>
-      <view class="avatar">{{ avatarText }}</view>
+      <view class="avatar avatar-click" @click="goProfileEdit">
+        <image
+          v-if="auth.user?.avatarUrl"
+          class="avatar-image"
+          :src="auth.user.avatarUrl"
+          mode="aspectFill"
+        />
+        <text v-else>{{ avatarText }}</text>
+      </view>
     </view>
 
     <view class="hero-card">
@@ -17,7 +25,7 @@
       <text class="hero-sub">
         共 {{ formatNumber(totalCalories) }} kcal · {{ mealCount }} 个餐次
       </text>
-      <view class="hero-action" @click="goRecords">查看今日记录 →</view>
+      <view class="hero-action" @click="goRecords">查看全部记录 →</view>
     </view>
 
     <view class="quick-grid">
@@ -31,25 +39,13 @@
       </view>
     </view>
 
-    <view class="section-head">
-      <text class="section-title">今日记录</text>
-      <text class="section-link" @click="goRecords">查看全部</text>
-    </view>
-
-    <view class="card record-preview" v-if="latestRecord">
-      <view class="meal-badge">{{ mealLabel(latestRecord.mealType) }}</view>
-      <view class="record-main">
-        <text class="record-name">{{ latestRecord.foodName }}</text>
-        <text class="record-meta">
-          {{ formatNumber(latestRecord.grams, 0) }}g · {{ formatTime(latestRecord.recordedAt) }}
-        </text>
+    <view class="goal-entry" @click="goGoals">
+      <view class="goal-entry-icon">营</view>
+      <view class="goal-entry-main">
+        <text class="goal-entry-title">手动营养目标</text>
+        <text class="goal-entry-sub">设置每日热量与蛋白质 / 碳水 / 脂肪目标</text>
       </view>
-      <text class="record-calories">{{ formatNumber(latestRecord.calories) }} kcal</text>
-    </view>
-
-    <view class="card empty-card" v-else-if="!loading && !errorMessage">
-      <text class="empty-title">今天还没有饮食记录</text>
-      <text class="empty-sub">点击上方「导入照片」开始识别并记录。</text>
+      <text class="goal-entry-arrow">→</text>
     </view>
 
     <view class="card error-card" v-if="errorMessage">
@@ -57,9 +53,6 @@
       <text class="retry-text" @click="loadRecords">重试</text>
     </view>
 
-    <text class="dev-note">
-      当前已接通登录、记录、照片识别、个人资料、能量估算、今日建议与 AI 营养师；手动添加和详细分析报表将在后续迭代接入。
-    </text>
   </view>
 </template>
 
@@ -69,11 +62,10 @@ import { onShow } from '@dcloudio/uni-app';
 import { recordsApi } from '@/api/records';
 import { useAuthStore } from '@/stores/auth';
 import type { RecordItem } from '@/types/api';
-import { formatNumber, formatTime, mealLabel, todayDateString } from '@/utils/format';
+import { formatNumber, todayDateString } from '@/utils/format';
 
 const auth = useAuthStore();
 const records = ref<RecordItem[]>([]);
-const loading = ref(false);
 const errorMessage = ref('');
 
 const greeting = computed(() => {
@@ -101,15 +93,12 @@ const totalCalories = computed(() =>
   records.value.reduce((sum, record) => sum + Number(record.calories || 0), 0),
 );
 const mealCount = computed(() => new Set(records.value.map((record) => record.mealType)).size);
-const latestRecord = computed(() => records.value[0] || null);
-
 async function loadRecords() {
   if (!auth.token) {
     uni.reLaunch({ url: '/pages/login/login' });
     return;
   }
 
-  loading.value = true;
   errorMessage.value = '';
   try {
     if (!auth.user) {
@@ -118,8 +107,6 @@ async function loadRecords() {
     records.value = await recordsApi.listAll(todayDateString());
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '加载失败';
-  } finally {
-    loading.value = false;
   }
 }
 
@@ -137,6 +124,14 @@ function goRecognition() {
 
 function goAdvice() {
   uni.navigateTo({ url: '/pages/consult/consult' });
+}
+
+function goGoals() {
+  uni.navigateTo({ url: '/pages/goals/goals?mode=manual' });
+}
+
+function goProfileEdit() {
+  uni.navigateTo({ url: '/pages/profile-edit/profile-edit' });
 }
 </script>
 
@@ -179,6 +174,18 @@ function goAdvice() {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar-click {
+  cursor: pointer;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .hero-card {
@@ -258,6 +265,58 @@ function goAdvice() {
 .quick-sub {
   font-size: 11px;
   color: #6b7280;
+}
+
+.goal-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #cfe8da;
+  background: #f0f9f4;
+  cursor: pointer;
+}
+
+.goal-entry-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #2f9e6e;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.goal-entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-entry-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2933;
+}
+
+.goal-entry-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.goal-entry-arrow {
+  color: #2f9e6e;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .section-head {

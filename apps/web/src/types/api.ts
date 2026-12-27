@@ -122,6 +122,14 @@ export interface GoalData {
   calorieFloorApplied: boolean;
 }
 
+export interface GoalUpsertRequest {
+  targetMode: TargetMode;
+  dailyCalorieTarget: number | null;
+  proteinTarget: number | null;
+  carbsTarget: number | null;
+  fatTarget: number | null;
+}
+
 export type ExerciseKind = 'CARDIO' | 'STRENGTH' | 'MOBILITY';
 
 export type ExerciseIntensity = 'LOW' | 'MODERATE' | 'HIGH';

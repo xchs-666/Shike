@@ -14,6 +14,8 @@ import com.shike.consult.dto.ConsultHistoryData;
 import com.shike.consult.dto.ConsultItem;
 import com.shike.consult.dto.ConsultQuotaData;
 import com.shike.consult.dto.ConsultRequest;
+import com.shike.goal.UserGoal;
+import com.shike.goal.UserGoalMapper;
 import com.shike.profile.Gender;
 import com.shike.profile.GoalType;
 import com.shike.profile.ProfileService;
@@ -63,6 +65,9 @@ class ConsultServiceTest {
     private EnergyCalculator energyCalculator;
 
     @Mock
+    private UserGoalMapper userGoalMapper;
+
+    @Mock
     private DietRecordMapper dietRecordMapper;
 
     @Mock
@@ -94,6 +99,7 @@ class ConsultServiceTest {
         service = new ConsultService(
                 profileService,
                 energyCalculator,
+                userGoalMapper,
                 dietRecordMapper,
                 llmClient,
                 properties,
@@ -156,6 +162,30 @@ class ConsultServiceTest {
         assertEquals("test-v1", saved.getPromptVersion());
         assertTrue(saved.getContextJson().contains("番茄炒蛋"));
         assertTrue(saved.getContextJson().contains("\"hasMissingMacros\":true"));
+    }
+
+    @Test
+    void manualNutritionTargetsAreInjectedIntoPrompt() {
+        stubSummaryInputs();
+        UserGoal goal = new UserGoal();
+        goal.setUserId(USER_ID);
+        goal.setTargetMode("MANUAL");
+        goal.setDailyCalorieTarget(1800);
+        goal.setProteinTarget(new BigDecimal("100.0"));
+        goal.setCarbsTarget(new BigDecimal("220.0"));
+        goal.setFatTarget(new BigDecimal("60.0"));
+        when(userGoalMapper.selectById(USER_ID)).thenReturn(goal);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.increment(KEY)).thenReturn(1L);
+        when(llmClient.chat(anyString(), eq("按我的目标吃够了吗？")))
+                .thenReturn(new LlmResult("还差一些。", "deepseek-chat", 100, 50));
+
+        service.chat(USER_ID, new ConsultRequest("按我的目标吃够了吗？"), TODAY);
+
+        ArgumentCaptor<String> systemPrompt = ArgumentCaptor.forClass(String.class);
+        verify(llmClient).chat(systemPrompt.capture(), eq("按我的目标吃够了吗？"));
+        assertTrue(systemPrompt.getValue().contains("\"calories\":1800"));
+        assertTrue(systemPrompt.getValue().contains("\"protein\":100.0"));
     }
 
     @Test

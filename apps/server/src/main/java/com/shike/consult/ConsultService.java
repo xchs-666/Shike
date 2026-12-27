@@ -15,6 +15,8 @@ import com.shike.consult.dto.ConsultItem;
 import com.shike.consult.dto.ConsultQuotaData;
 import com.shike.consult.dto.ConsultRequest;
 import com.shike.goal.dto.NutritionTargets;
+import com.shike.goal.UserGoal;
+import com.shike.goal.UserGoalMapper;
 import com.shike.profile.ProfileService;
 import com.shike.profile.dto.ProfileData;
 import com.shike.record.DietRecord;
@@ -56,6 +58,7 @@ public class ConsultService {
 
     private final ProfileService profileService;
     private final EnergyCalculator energyCalculator;
+    private final UserGoalMapper userGoalMapper;
     private final DietRecordMapper dietRecordMapper;
     private final LlmClient llmClient;
     private final LlmProperties llmProperties;
@@ -90,7 +93,8 @@ public class ConsultService {
 
         ProfileData profile = profileService.get(userId);
         EnergyResult energy = energyCalculator.calculate(profile, date);
-        TodaySummary summary = buildSummary(date, profile, energy, records);
+        UserGoal userGoal = userGoalMapper.selectById(userId);
+        TodaySummary summary = buildSummary(date, profile, energy, records, userGoal);
         String contextJson = serializeContext(summary);
 
         long reserved = admin ? -1L : reserveQuota(userId, date, limit);
@@ -163,9 +167,10 @@ public class ConsultService {
             LocalDate date,
             ProfileData profile,
             EnergyResult energy,
-            List<DietRecord> records
+            List<DietRecord> records,
+            UserGoal userGoal
     ) {
-        NutritionTargets targets = energy.profileComplete()
+        NutritionTargets recommended = energy.profileComplete()
                 ? new NutritionTargets(
                         energy.recommendedCalories(),
                         energy.proteinGrams(),
@@ -173,6 +178,20 @@ public class ConsultService {
                         energy.fatGrams()
                 )
                 : null;
+        NutritionTargets manual = userGoal != null
+                && "MANUAL".equals(userGoal.getTargetMode())
+                && userGoal.getDailyCalorieTarget() != null
+                && userGoal.getProteinTarget() != null
+                && userGoal.getCarbsTarget() != null
+                && userGoal.getFatTarget() != null
+                ? new NutritionTargets(
+                        userGoal.getDailyCalorieTarget(),
+                        userGoal.getProteinTarget(),
+                        userGoal.getCarbsTarget(),
+                        userGoal.getFatTarget()
+                )
+                : null;
+        NutritionTargets targets = manual == null ? recommended : manual;
 
         TodaySummary.Intake intake = new TodaySummary.Intake(
                 totalIfComplete(records, DietRecord::getCalories),

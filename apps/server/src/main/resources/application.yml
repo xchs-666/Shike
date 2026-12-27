@@ -55,6 +55,10 @@ app:
     allowed-origin-patterns:
       - http://localhost:*
       - http://127.0.0.1:*
+  upload:
+    dir: ${UPLOAD_DIR:./data/uploads}
+    public-base-url: ${PUBLIC_BASE_URL:http://127.0.0.1:8081}
+    avatar-max-bytes: 5242880
   recognition:
     mode: ${RECOGNITION_MODE:auto}
     top-num: 5

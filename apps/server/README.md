@@ -80,6 +80,11 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 | POST | `/api/recognition/analyze` | 上传图片（multipart 字段 `image`），返回菜品候选 |
 | POST | `/api/records` | 新增记录：`foodId` 与 `recognitionId` 二选一，服务端重算营养 |
 | GET | `/api/records` | 记录列表，支持 `date`、`page`、`size` |
+| GET | `/api/goals` | 获取当前营养目标、系统推荐值、BMR / TDEE |
+| PUT | `/api/goals` | 保存自动 / 手动营养目标（手动需填写热量、蛋白质、碳水、脂肪） |
+| PUT | `/api/users/me` | 修改当前用户昵称 |
+| POST | `/api/users/me/avatar` | 上传当前用户头像（multipart 字段 `avatar`，JPEG / PNG / WebP，最大 5 MB） |
+| GET | `/uploads/**` | 公开读取头像等上传图片（由 `app.upload.dir` 映射） |
 
 ## 测试
 
@@ -87,7 +92,7 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 .\mvnw.cmd test
 ```
 
-当前 69 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名、注册唯一键冲突、Redis 黑名单降级、404/403 异常映射、个人资料读取/保存与完整度判断、BMR/TDEE 与推荐目标计算、“今日建议”的「摄入 − 基础代谢」与三种目标运动方案、AI 咨询上下文组装、配额退还、失败日志、DeepSeek 请求与错误处理，以及管理后台的用户管理、统计分类、反馈、更新日志、配置加密等模块。
+当前 76 个单元测试：JWT 签发/解析、非法 Token、登录错误密码、重复用户名、注册唯一键冲突、Redis 黑名单降级、404/403 异常映射、个人资料读取/保存与完整度判断、BMR/TDEE 与推荐目标计算、手动营养目标保存与校验、“今日建议”的「摄入 − 基础代谢」与三种目标运动方案、AI 咨询上下文组装、配额退还、失败日志、DeepSeek 请求与错误处理、自定义头像与昵称，以及管理后台的用户管理、统计分类、反馈、更新日志、配置加密等模块。
 
 ## 图片识别与 LLM
 
@@ -101,6 +106,12 @@ Swagger：`http://127.0.0.1:8081/swagger-ui/index.html`
 AI 营养师为**单轮咨询**：后端先把今日记录、目标和资料完整度拼成 `TodaySummary`，再交给 DeepSeek 生成回答；用户问题只作为咨询内容。每天每位用户 10 次，只有调用成功才计数，无记录时直接返回引导语且不调用 LLM。每次调用（成功或失败）都写入 `consult_log`，包括上下文、模型、token 数、状态和错误信息，不保存密钥。
 
 管理员（`role=ADMIN`）调用 AI 咨询**不限次数**；普通用户每日次数由网络配置里的 `consult.user-daily-limit` 控制（默认 10）。
+
+## 头像与营养目标
+
+- 头像上传后保存到 `app.upload.dir`（默认 `./data/uploads`，相对于后端进程工作目录），数据库仅保存公开 URL；可用环境变量 `UPLOAD_DIR` 修改目录，用 `PUBLIC_BASE_URL` 设置生成 URL 的域名（本地默认 `http://127.0.0.1:8081`）。
+- 手动营养目标保存在 `user_goal` 表；`GET /api/goals` 在有手动目标时返回 `targetMode=MANUAL` 和手动值，同时保留 `recommended` 推荐值；AI 营养师的咨询上下文也会优先使用手动目标。
+- 手动目标校验范围：每日热量 800-6000 kcal，三大营养素 0.1-1000 g；不完整或越界返回 400。
 
 ## 管理后台
 

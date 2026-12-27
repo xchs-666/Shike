@@ -43,6 +43,18 @@
       }
     },
     {
+      "path": "pages/goals/goals",
+      "style": {
+        "navigationBarTitleText": "营养目标"
+      }
+    },
+    {
+      "path": "pages/profile-edit/profile-edit",
+      "style": {
+        "navigationBarTitleText": "个人资料"
+      }
+    },
+    {
       "path": "pages/profile/profile",
       "style": {
         "navigationBarTitleText": "我的"

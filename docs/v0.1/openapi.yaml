@@ -189,6 +189,68 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/users/me:
+    put:
+      tags: [Profile]
+      summary: 修改当前用户昵称
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: 更新后的用户信息
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/users/me/avatar:
+    post:
+      tags: [Profile]
+      summary: 上传当前用户头像
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: JPEG / PNG / WebP，最大 5 MB
+      responses:
+        '200':
+          description: 更新后的用户信息（avatarUrl 为公开访问地址）
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /api/goals:
     get:
       tags: [Goal]
@@ -786,6 +848,15 @@ components:
           format: date-time
         user:
           $ref: '#/components/schemas/User'
+
+    UserUpdateRequest:
+      type: object
+      required: [nickname]
+      properties:
+        nickname:
+          type: string
+          minLength: 1
+          maxLength: 32
 
     ProfileData:
       type: object
