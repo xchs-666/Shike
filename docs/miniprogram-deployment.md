@@ -47,6 +47,23 @@
 5. 预览/真机调试通过后，在微信开发者工具中上传代码，再到微信公众平台提交体验版/正式版审核。
 6. H5 与小程序共用 `VITE_API_BASE_URL` 时会使用同一接口域名；若需要分开构建，可分别在构建前修改 `.env.production`，或使用 CI 环境变量注入。H5 产物为 `apps/web/dist/build/h5`。
 
+### 导入时报「在项目根目录未找到 app.json」？
+
+说明微信开发者工具导入的是仓库根目录（`E:\食刻`）或 `apps/web`，而不是编译产物。uni-app 的微信小程序目录只在构建后生成：
+
+```powershell
+cd apps\web
+npm.cmd run build:mp-weixin
+```
+
+然后在微信开发者工具中选择「导入项目」，目录必须是：
+
+```text
+apps\web\dist\build\mp-weixin
+```
+
+这个目录里才有 `app.json`、`app.js`、`pages/` 和 `project.config.json`。不要直接导入仓库根目录；误导入时开发者工具会在根目录生成 `project.config.json` / `project.private.config.json`，它们已加入忽略规则，正确导入前可以删除。
+
 > 不要提交 `.secrets/`、微信 AppSecret、生产数据库密码、JWT 密钥或真实用户数据。`.env.production` 里只放公开的 API 域名。
 
 ## 4. 后端生产环境配置

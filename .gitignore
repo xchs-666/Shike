@@ -21,6 +21,10 @@ node_modules/
 .pnpm-store/
 .vite/
 
+# 微信开发者工具误导入仓库根目录时会生成这些本地文件（正确的导入目录是构建产物）
+/project.config.json
+/project.private.config.json
+
 # IDE / OS
 .idea/
 .vscode/
