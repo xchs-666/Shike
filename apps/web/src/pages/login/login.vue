@@ -1,7 +1,7 @@
 <template>
   <view class="page login-page">
     <view class="brand">
-      <view class="brand-mark">食</view>
+      <image class="brand-mark" src="/static/images/logo.png" mode="aspectFill" />
       <view class="brand-text">
         <text class="brand-title">食刻</text>
         <text class="brand-subtitle">拍一张食物照片，完成一次有依据的营养记录。</text>
@@ -50,6 +50,25 @@
       </view>
     </view>
 
+    <view v-if="allowServerSettings" class="server-bar">
+      <text class="quiet-text server-display">服务器：{{ serverDisplay }}</text>
+      <text class="link-text" @click="toggleServerEditor">{{ serverEditorOpen ? '收起' : '修改' }}</text>
+    </view>
+
+    <view v-if="allowServerSettings && serverEditorOpen" class="server-editor">
+      <input
+        class="server-input"
+        v-model="serverInput"
+        placeholder="例如 http://192.168.1.10:8081"
+      />
+      <view class="server-editor-actions">
+        <button class="server-save" @click="saveServer">保存地址</button>
+        <text class="link-text" @click="resetServer">恢复默认</text>
+      </view>
+      <text class="server-message">{{ serverMessage }}</text>
+      <text class="quiet-text">手机和电脑连接同一个 Wi-Fi，填写电脑的局域网 IP 和端口。</text>
+    </view>
+
     <text class="footer-note">AI 建议仅供参考，不能替代医生或注册营养师。</text>
   </view>
 </template>
@@ -58,6 +77,7 @@
 import { onShow } from '@dcloudio/uni-app';
 import { ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { getApiBaseUrl, getStoredApiBaseUrl, normalizeApiBaseUrl, setApiBaseUrl } from '@/utils/http';
 
 const auth = useAuthStore();
 const mode = ref<'login' | 'register'>('login');
@@ -66,12 +86,51 @@ const password = ref('');
 const nickname = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
+const allowServerSettings = import.meta.env.VITE_ALLOW_SERVER_OVERRIDE === 'true';
+const serverEditorOpen = ref(false);
+const serverDisplay = ref(getApiBaseUrl());
+const serverInput = ref(getStoredApiBaseUrl() || getApiBaseUrl());
+const serverMessage = ref('');
 
 onShow(() => {
+  serverDisplay.value = getApiBaseUrl();
   if (auth.isLoggedIn) {
     uni.switchTab({ url: '/pages/index/index' });
   }
 });
+
+function toggleServerEditor() {
+  serverEditorOpen.value = !serverEditorOpen.value;
+  if (serverEditorOpen.value) {
+    serverInput.value = getStoredApiBaseUrl() || getApiBaseUrl();
+    serverMessage.value = '';
+  }
+}
+
+function saveServer() {
+  try {
+    const normalized = normalizeApiBaseUrl(serverInput.value);
+    if (!normalized) {
+      serverMessage.value = '请输入服务器地址';
+      return;
+    }
+    setApiBaseUrl(normalized);
+    serverDisplay.value = normalized;
+    serverInput.value = normalized;
+    serverMessage.value = '';
+    serverEditorOpen.value = false;
+    uni.showToast({ title: '服务器地址已保存', icon: 'success' });
+  } catch (error) {
+    serverMessage.value = error instanceof Error ? error.message : '服务器地址格式不正确';
+  }
+}
+
+function resetServer() {
+  setApiBaseUrl('');
+  serverDisplay.value = getApiBaseUrl();
+  serverInput.value = serverDisplay.value;
+  serverMessage.value = '已恢复默认服务器地址';
+}
 
 function fillDemo() {
   mode.value = 'login';
@@ -127,17 +186,12 @@ async function handleSubmit() {
 }
 
 .brand-mark {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
   border-radius: 22px;
-  background: linear-gradient(135deg, #2f9e6e, #1f6f4a);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  font-weight: 700;
-  box-shadow: 0 12px 26px rgba(31, 111, 74, 0.2);
+  display: block;
+  box-shadow: 0 12px 26px rgba(31, 111, 74, 0.18);
 }
 
 .brand-text {
@@ -259,5 +313,67 @@ async function handleSubmit() {
   text-align: center;
   font-size: 11px;
   color: #9ca3af;
+}
+
+.server-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 8px 0;
+}
+
+.server-display {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-editor {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(31, 111, 74, 0.06);
+}
+
+.server-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #d6eee0;
+  border-radius: 12px;
+  background: #f6fbf8;
+  font-size: 13px;
+  color: #1f2933;
+}
+
+.server-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 6px;
+}
+
+.server-save {
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #2f9e6e;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 36px;
+}
+
+.server-message {
+  display: block;
+  min-height: 0;
+  margin: 4px 0;
+  font-size: 12px;
+  color: #b07b2c;
 }
 </style>

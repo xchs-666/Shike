@@ -1,0 +1,12 @@
+{
+  "appId": "com.shike.youpu",
+  "appName": "食刻YouPu",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

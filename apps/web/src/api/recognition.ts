@@ -1,5 +1,5 @@
 import type { ApiResponse, RecognitionData } from '@/types/api';
-import { API_BASE_URL } from '@/utils/http';
+import { getApiBaseUrl } from '@/utils/http';
 
 export const recognitionApi = {
   analyze(filePath: string, topNum = 5) {
@@ -11,7 +11,7 @@ export const recognitionApi = {
 
     return new Promise<RecognitionData>((resolve, reject) => {
       uni.uploadFile({
-        url: `${API_BASE_URL}/api/recognition/analyze`,
+        url: `${getApiBaseUrl()}/api/recognition/analyze`,
         filePath,
         name: 'image',
         formData: { topNum: String(topNum) },

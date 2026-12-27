@@ -18,6 +18,7 @@ try {
     Start-MySqlServer
     Ensure-MySqlDatabase
     Start-RedisServer
+    Set-DevLanEnvironment
     Start-BackendServer
 
     if (-not (Test-FrontendServing)) {
@@ -31,6 +32,9 @@ try {
     Write-Host ' 食刻本地开发环境已就绪' -ForegroundColor Green
     Write-Host " 前端       : $frontendUrl"
     Write-Host " 后端       : http://127.0.0.1:$($script:BackendPort)"
+    if ($env:PUBLIC_BASE_URL) {
+        Write-Host " 局域网地址 : $env:PUBLIC_BASE_URL"
+    }
     Write-Host " Swagger    : http://127.0.0.1:$($script:BackendPort)/swagger-ui/index.html"
     Write-Host ' 演示账号   : demo / ShikeDemo#2026'
     Write-Host ' 停止服务   : 双击 stop-dev.cmd，或在仓库根目录运行 .\stop-dev.cmd'

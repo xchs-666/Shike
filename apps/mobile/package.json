@@ -1,0 +1,20 @@
+{
+  "name": "shike-youpu-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "食刻YouPu Android 本地安装包（Capacitor 外壳）",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android",
+    "build:android": "cd android && gradlew.bat assembleDebug",
+    "prepare:gradle": "node scripts/apply-mirrors.mjs",
+    "build:local": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-local.ps1"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2"
+  }
+}

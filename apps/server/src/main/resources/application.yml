@@ -53,7 +53,7 @@ app:
     expiration: 168h
   cors:
     # 逗号分隔；生产 H5/管理端需要显式加入自己的来源，小程序请求不受 CORS 限制
-    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
+    allowed-origin-patterns: "${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost,http://localhost:*,https://localhost,http://127.0.0.1:*,https://127.0.0.1:*,capacitor://localhost}"
   upload:
     dir: ${UPLOAD_DIR:./data/uploads}
     public-base-url: ${PUBLIC_BASE_URL:http://127.0.0.1:8081}

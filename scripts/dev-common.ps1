@@ -789,6 +789,31 @@ function Test-FrontendServing {
     }
 }
 
+function Set-DevLanEnvironment {
+    # 让后端返回的头像等公网地址在手机端也可访问；显式设置的环境变量优先。
+    if (-not [string]::IsNullOrWhiteSpace($env:PUBLIC_BASE_URL)) {
+        return
+    }
+    try {
+        $route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object { $_.NextHop -ne '0.0.0.0' } |
+            Sort-Object RouteMetric, InterfaceMetric |
+            Select-Object -First 1
+        if (-not $route) {
+            return
+        }
+        $address = Get-NetIPAddress -InterfaceIndex $route.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object { $_.IPAddress -notlike '169.254.*' } |
+            Select-Object -First 1
+        if ($address) {
+            $env:PUBLIC_BASE_URL = "http://$($address.IPAddress):$($script:BackendPort)"
+        }
+    }
+    catch {
+        # 没有可用局域网地址时继续使用 application.yml 的 127.0.0.1 默认值。
+    }
+}
+
 function Start-BackendServer {
     if (Test-BackendHealth) {
         Write-Ok "后端已在运行（http://127.0.0.1:$($script:BackendPort)）"

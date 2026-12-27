@@ -1,5 +1,5 @@
 import type { ApiResponse, User } from '@/types/api';
-import { API_BASE_URL, request } from '@/utils/http';
+import { getApiBaseUrl, request } from '@/utils/http';
 import { expireSession } from '@/utils/session';
 
 export const userApi = {
@@ -20,7 +20,7 @@ export const userApi = {
 
     return new Promise<User>((resolve, reject) => {
       uni.uploadFile({
-        url: `${API_BASE_URL}/api/users/me/avatar`,
+        url: `${getApiBaseUrl()}/api/users/me/avatar`,
         filePath,
         name: 'avatar',
         header,

@@ -1,9 +1,49 @@
 import type { ApiResponse } from '@/types/api';
 import { expireSession, getStoredToken } from '@/utils/session';
 
-export const API_BASE_URL =
+const ENV_API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
   (import.meta.env.DEV ? 'http://127.0.0.1:8081' : '');
+
+export const API_BASE_STORAGE_KEY = 'shike_api_base_url';
+
+export function normalizeApiBaseUrl(value: string): string {
+  const normalized = value.trim().replace(/\/+$/, '');
+  if (!normalized) {
+    return '';
+  }
+  if (!/^https?:\/\/[^\s/]+/i.test(normalized)) {
+    throw new Error('服务器地址需要以 http:// 或 https:// 开头');
+  }
+  return normalized;
+}
+
+export function getDefaultApiBaseUrl(): string {
+  return normalizeApiBaseUrl(ENV_API_BASE_URL);
+}
+
+export function getStoredApiBaseUrl(): string {
+  try {
+    const stored = uni.getStorageSync(API_BASE_STORAGE_KEY) as string | undefined;
+    return stored ? normalizeApiBaseUrl(stored) : '';
+  } catch {
+    return '';
+  }
+}
+
+/** 每次请求时读取，支持安装包内切换局域网服务器地址。 */
+export function getApiBaseUrl(): string {
+  return getStoredApiBaseUrl() || getDefaultApiBaseUrl();
+}
+
+export function setApiBaseUrl(value: string): void {
+  const normalized = normalizeApiBaseUrl(value);
+  if (normalized) {
+    uni.setStorageSync(API_BASE_STORAGE_KEY, normalized);
+  } else {
+    uni.removeStorageSync(API_BASE_STORAGE_KEY);
+  }
+}
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -25,7 +65,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
 
   return new Promise<T>((resolve, reject) => {
     uni.request({
-      url: `${API_BASE_URL}${options.url}`,
+      url: `${getApiBaseUrl()}${options.url}`,
       method: options.method || 'GET',
       data: options.data,
       header,
