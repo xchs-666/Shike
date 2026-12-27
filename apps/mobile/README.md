@@ -4,7 +4,13 @@
 
 ## 直接安装
 
-安装包生成在：
+已提交到仓库的安装包：
+
+```text
+apps/mobile/releases/ShikeYouPu-android-local-v1.0.0.apk
+```
+
+在 GitHub 仓库页面打开该文件后点击 Download / Raw 即可下载；校验值见同目录的 `SHA256SUMS.txt`。本地重新构建输出在：
 
 ```text
 dist/mobile/ShikeYouPu-android-local.apk

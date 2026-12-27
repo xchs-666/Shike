@@ -1,0 +1,1 @@
+sha256=637ccd78088075c324269a3006cb1e7e039599f7dba927f10f766e169bc82670  ShikeYouPu-android-local-v1.0.0.apk
