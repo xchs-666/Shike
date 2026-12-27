@@ -24,6 +24,14 @@ export const consultApi = {
     });
   },
 
+  /** 膳食指南技能：结合今日摄入分析营养缺口并推荐具体食物。 */
+  nutritionGaps() {
+    return request<ConsultData>({
+      url: '/api/consult/nutrition-gaps',
+      method: 'POST',
+    });
+  },
+
   quota() {
     return request<ConsultQuotaData>({
       url: '/api/consult/quota',

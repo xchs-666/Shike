@@ -631,6 +631,31 @@ paths:
         '502':
           $ref: '#/components/responses/BadGateway'
 
+  /api/consult/nutrition-gaps:
+    post:
+      tags: [Consult]
+      summary: 膳食指南技能：分析今日营养缺口并推荐具体食物
+      description: 自动带入今日饮食摘要，按《中国居民膳食指南（2022）》和膳食宝塔分析可能缺少的营养素，并推荐苹果、草鱼、鸡腿等具体食物。与普通 AI 咨询共享每日额度和咨询日志；管理员不限次。记录缺少宏量/微量营养数据时回答会明确标注估算或数据缺失。
+      responses:
+        '200':
+          description: 营养缺口与食物补充建议
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ConsultData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
   /api/consult/quota:
     get:
       tags: [Consult]

@@ -189,6 +189,68 @@ class ConsultServiceTest {
     }
 
     @Test
+    void nutritionGapsWithoutRecordsReturnsGuidanceWithoutCallingLlmOrConsumingQuota() {
+        when(dietRecordMapper.selectList(any())).thenReturn(List.of());
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.get(KEY)).thenReturn("2");
+
+        ConsultData data = service.nutritionGaps(USER_ID, false, TODAY);
+
+        assertTrue(data.answer().contains("营养缺口"));
+        assertEquals(8, data.remainingQuota());
+        assertNull(data.model());
+        verify(valueOperations, never()).increment(anyString());
+        verifyNoInteractions(llmClient);
+        verify(consultLogMapper, never()).insert(any(ConsultLog.class));
+    }
+
+    @Test
+    void nutritionGapsSkillUsesGuidePromptConsumesQuotaAndSavesLog() {
+        stubSummaryInputs();
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.increment(KEY)).thenReturn(1L);
+        when(llmClient.chat(anyString(), anyString()))
+                .thenReturn(new LlmResult("可能不足的蛋白质 → 草鱼、鸡腿、豆腐。", "deepseek-chat", 220, 120));
+
+        ConsultData data = service.nutritionGaps(USER_ID, false, TODAY);
+
+        assertEquals("可能不足的蛋白质 → 草鱼、鸡腿、豆腐。", data.answer());
+        assertEquals(9, data.remainingQuota());
+        assertEquals("deepseek-chat", data.model());
+
+        ArgumentCaptor<String> systemPrompt = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> question = ArgumentCaptor.forClass(String.class);
+        verify(llmClient).chat(systemPrompt.capture(), question.capture());
+        assertTrue(systemPrompt.getValue().contains("中国居民膳食指南（2022）"));
+        assertTrue(systemPrompt.getValue().contains("营养缺口"));
+        assertTrue(systemPrompt.getValue().contains("具体食物"));
+        assertTrue(systemPrompt.getValue().contains("番茄炒蛋"));
+        assertTrue(systemPrompt.getValue().contains("\"hasMissingMacros\":true"));
+        assertTrue(question.getValue().contains("膳食指南"));
+
+        ArgumentCaptor<ConsultLog> logCaptor = ArgumentCaptor.forClass(ConsultLog.class);
+        verify(consultLogMapper).insert(logCaptor.capture());
+        ConsultLog saved = logCaptor.getValue();
+        assertEquals("SUCCESS", saved.getStatus());
+        assertTrue(saved.getQuestion().contains("膳食指南"));
+        assertTrue(saved.getAnswer().contains("草鱼"));
+        assertTrue(saved.getContextJson().contains("番茄炒蛋"));
+    }
+
+    @Test
+    void adminNutritionGapsSkillDoesNotConsumeQuota() {
+        stubSummaryInputs();
+        when(llmClient.chat(anyString(), anyString()))
+                .thenReturn(new LlmResult("管理员建议。", "deepseek-chat", 100, 30));
+
+        ConsultData data = service.nutritionGaps(USER_ID, true, TODAY);
+
+        assertEquals(-1, data.remainingQuota());
+        assertEquals("管理员建议。", data.answer());
+        verifyNoInteractions(redisTemplate);
+    }
+
+    @Test
     void llmFailureRefundsQuotaAndSavesFailedLog() {
         stubSummaryInputs();
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);

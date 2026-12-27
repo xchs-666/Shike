@@ -48,6 +48,15 @@
       <text class="goal-entry-arrow">→</text>
     </view>
 
+    <view class="goal-entry guideline-entry" @click="goGuideline">
+      <view class="goal-entry-icon guideline-icon">塔</view>
+      <view class="goal-entry-main">
+        <text class="goal-entry-title">中国居民膳食指南</text>
+        <text class="goal-entry-sub">查看膳食宝塔 · AI 分析今日营养缺口</text>
+      </view>
+      <text class="goal-entry-arrow guideline-arrow">→</text>
+    </view>
+
     <view class="card error-card" v-if="errorMessage">
       <text class="error-text">{{ errorMessage }}</text>
       <text class="retry-text" @click="loadRecords">重试</text>
@@ -128,6 +137,10 @@ function goAdvice() {
 
 function goGoals() {
   uni.navigateTo({ url: '/pages/goals/goals?mode=manual' });
+}
+
+function goGuideline() {
+  uni.navigateTo({ url: '/pages/guideline/guideline' });
 }
 
 function goProfileEdit() {
@@ -317,6 +330,20 @@ function goProfileEdit() {
   color: #2f9e6e;
   font-size: 18px;
   flex-shrink: 0;
+}
+
+.guideline-entry {
+  margin-top: 12px;
+  border-color: #f0dfc2;
+  background: #fff9ef;
+}
+
+.guideline-icon {
+  background: #d99a35;
+}
+
+.guideline-arrow {
+  color: #d99a35;
 }
 
 .section-head {

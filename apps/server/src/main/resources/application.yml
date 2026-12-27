@@ -52,9 +52,8 @@ app:
     secret: ${JWT_SECRET:shike-dev-jwt-secret-change-me-0123456789abcdefghijklmnopqrstuvwxyz}
     expiration: 168h
   cors:
-    allowed-origin-patterns:
-      - http://localhost:*
-      - http://127.0.0.1:*
+    # 逗号分隔；生产 H5/管理端需要显式加入自己的来源，小程序请求不受 CORS 限制
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
   upload:
     dir: ${UPLOAD_DIR:./data/uploads}
     public-base-url: ${PUBLIC_BASE_URL:http://127.0.0.1:8081}

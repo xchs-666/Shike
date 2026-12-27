@@ -42,6 +42,11 @@ public class ConsultController {
         return ApiResponse.ok(consultService.chat(principal.userId(), principal.isAdmin(), request));
     }
 
+    @PostMapping("/nutrition-gaps")
+    public ApiResponse<ConsultData> nutritionGaps(@AuthenticationPrincipal AuthPrincipal principal) {
+        return ApiResponse.ok(consultService.nutritionGaps(principal.userId(), principal.isAdmin()));
+    }
+
     @GetMapping("/quota")
     public ApiResponse<ConsultQuotaData> quota(@AuthenticationPrincipal AuthPrincipal principal) {
         return ApiResponse.ok(consultService.quota(principal.userId(), principal.isAdmin()));

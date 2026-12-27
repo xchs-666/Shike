@@ -49,6 +49,12 @@
       }
     },
     {
+      "path": "pages/guideline/guideline",
+      "style": {
+        "navigationBarTitleText": "中国居民膳食指南"
+      }
+    },
+    {
       "path": "pages/profile-edit/profile-edit",
       "style": {
         "navigationBarTitleText": "个人资料"

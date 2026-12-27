@@ -20,6 +20,21 @@
       </text>
     </view>
 
+    <view class="skill-card">
+      <view class="skill-copy">
+        <text class="skill-badge">膳食指南 · 新技能</text>
+        <text class="skill-title">分析今日营养缺口</text>
+        <text class="skill-sub">先看可能缺哪些营养素，再推荐苹果、草鱼、鸡腿等具体食物。</text>
+      </view>
+      <view
+        class="skill-action"
+        :class="{ disabled: sending || quotaExhausted }"
+        @click="useSuggestion(NUTRITION_GAP_QUESTION)"
+      >
+        {{ sending ? '思考中' : '开始' }}
+      </view>
+    </view>
+
     <view class="suggestions" v-if="showSuggestions">
       <text
         v-for="suggestion in suggestions"
@@ -100,6 +115,8 @@ interface ChatMessage {
 
 const WELCOME_MESSAGE =
   '你好，我是食刻 AI 营养师。你可以问我今天的饮食搭配、下一餐怎么吃，或者根据今天的记录聊聊具体建议。';
+const NUTRITION_GAP_QUESTION =
+  '请根据《中国居民膳食指南（2022）》分析我今天的营养缺口，并为每个缺口推荐具体食物，不要推荐菜名或保健品。';
 const suggestions = ['今天的营养搭配怎么样？', '下一餐怎么吃更合适？', '今天的热量需要调整吗？'];
 
 const auth = useAuthStore();
@@ -378,6 +395,62 @@ function goAdvice(): void {
   font-size: 12px;
   line-height: 1.65;
   color: #1f6f4a;
+}
+
+.skill-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid #f0dfc2;
+  background: #fff9ef;
+}
+
+.skill-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f7e7c8;
+  color: #8a5a15;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.skill-title {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2933;
+}
+
+.skill-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #6b7280;
+}
+
+.skill-action {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #d99a35;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.skill-action.disabled {
+  opacity: 0.55;
 }
 
 .suggestions {
