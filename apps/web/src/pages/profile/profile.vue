@@ -4,12 +4,13 @@
       <text class="page-sub">账号与个人设置</text>
     </view>
 
-    <view class="card profile-card">
+    <view class="card profile-card" @click="goProfileEdit">
       <view class="avatar">{{ avatarText }}</view>
       <view class="profile-main">
         <text class="profile-name">{{ displayName }}</text>
         <text class="profile-username">@{{ auth.user?.username || '—' }}</text>
       </view>
+      <text class="profile-entry-arrow">›</text>
     </view>
 
     <view class="card form-card">
@@ -490,6 +491,10 @@ async function handleRefreshEnergy() {
   }
 }
 
+function goProfileEdit() {
+  uni.navigateTo({ url: '/pages/profile-edit/profile-edit' });
+}
+
 function handleLogout() {
   uni.showModal({
     title: '退出登录',
@@ -552,9 +557,17 @@ function handleLogout() {
 }
 
 .profile-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.profile-entry-arrow {
+  flex-shrink: 0;
+  font-size: 22px;
+  color: #9ca3af;
+  line-height: 1;
 }
 
 .profile-name {
