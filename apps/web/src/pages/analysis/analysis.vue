@@ -55,7 +55,7 @@
       >
         <view v-if="message.role === 'assistant'" class="ai-avatar">AI</view>
         <view class="bubble" :class="message.role">
-          <text class="bubble-text">{{ message.content }}</text>
+          <text class="bubble-text" user-select>{{ message.content }}</text>
           <text v-if="messageMeta(message)" class="bubble-meta">{{ messageMeta(message) }}</text>
         </view>
       </view>

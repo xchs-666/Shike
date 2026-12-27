@@ -9,9 +9,9 @@
         <view class="account-avatar-wrap" @click="chooseAvatar">
           <view class="avatar account-avatar">
             <image
-              v-if="auth.user?.avatarUrl"
+              v-if="avatarSrc"
               class="avatar-image"
-              :src="auth.user.avatarUrl"
+              :src="avatarSrc"
               mode="aspectFill"
             />
             <text v-else>{{ avatarText }}</text>
@@ -184,6 +184,7 @@ import { profileApi } from '@/api/profile';
 import { userApi } from '@/api/user';
 import { useAuthStore } from '@/stores/auth';
 import type { Gender, GoalType, ProfileData, ProfileUpsertRequest } from '@/types/api';
+import { resolveAvatarUrl } from '@/utils/avatar';
 import { todayDateString } from '@/utils/format';
 
 const auth = useAuthStore();
@@ -238,6 +239,7 @@ const profileError = ref('');
 const saving = ref(false);
 const displayName = computed(() => auth.user?.nickname || auth.user?.username || '同学');
 const avatarText = computed(() => displayName.value.slice(0, 1));
+const avatarSrc = computed(() => resolveAvatarUrl(auth.user?.avatarUrl));
 const genderIndex = computed(() =>
   Math.max(0, genderOptions.findIndex((option) => option.value === form.gender)),
 );

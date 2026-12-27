@@ -66,6 +66,12 @@ apps\web\dist\build\mp-weixin
 
 > 不要提交 `.secrets/`、微信 AppSecret、生产数据库密码、JWT 密钥或真实用户数据。`.env.production` 里只放公开的 API 域名。
 
+### 本地预览时的控制台提示
+
+- `图片链接 http://192.168... 不再支持 HTTP 协议，请升级到 HTTPS`：微信开发者工具的图片组件不接受 HTTP 图片。备案完成前用 HTTP 局域网后端预览时，头像会自动回退为应用 Logo；换成 HTTPS 的 `PUBLIC_BASE_URL` 后，同一份代码会显示真实头像。这是预览限制，不影响正式上线。
+- `[渲染层错误] Listener added for a 'DOMNodeRemoved' mutation event...` 以及 `WAWorker.js ... reportRealtimeAction:fail not support`：是微信开发者工具/调试基础库的渲染层提示，应用构建产物里没有 DOM 事件监听代码。可在开发者工具右上角「详情 → 本地设置 → 调试基础库」切换到较稳定的旧版本，或清理编译缓存后重试；如果页面预览和真机调试正常，可以忽略。
+- `text 组件包含长文本，可以考虑添加 user-select 属性`：只是可选中文本的建议，相关长文本已加 `user-select`。
+
 ## 4. 后端生产环境配置
 
 推荐使用 `SPRING_PROFILES_ACTIVE=prod`，该 profile 不会运行 `DemoDataInitializer`，因此不会创建演示账号和默认管理员。

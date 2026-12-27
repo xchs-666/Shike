@@ -113,7 +113,7 @@
 
       <view v-else-if="analysis" class="ai-result">
         <view class="answer-box">
-          <text class="answer-text">{{ analysis.answer }}</text>
+          <text class="answer-text" user-select>{{ analysis.answer }}</text>
         </view>
         <view class="answer-meta">
           <text class="answer-source">{{ analysisMeta }}</text>
@@ -146,10 +146,10 @@
 
     <view class="card ref-card">
       <text class="ref-title">膳食宝塔要点</text>
-      <text class="ref-line">谷类为主，粗细搭配：全谷物、杂豆和薯类都要有。</text>
-      <text class="ref-line">餐餐有蔬菜，天天吃水果：蔬菜 300–500 克，水果 200–350 克。</text>
-      <text class="ref-line">奶类、大豆、坚果要常吃；鱼、禽、蛋、瘦肉要适量。</text>
-      <text class="ref-line">少盐少油、控糖限酒，每天足量饮水。</text>
+      <text class="ref-line" user-select>谷类为主，粗细搭配：全谷物、杂豆和薯类都要有。</text>
+      <text class="ref-line" user-select>餐餐有蔬菜，天天吃水果：蔬菜 300–500 克，水果 200–350 克。</text>
+      <text class="ref-line" user-select>奶类、大豆、坚果要常吃；鱼、禽、蛋、瘦肉要适量。</text>
+      <text class="ref-line" user-select>少盐少油、控糖限酒，每天足量饮水。</text>
       <text class="ref-source">参考来源：中国营养学会《中国居民膳食指南（2022）》平衡膳食宝塔（本页为科普整理）。</text>
     </view>
   </view>

@@ -7,9 +7,9 @@
     <view class="card profile-card">
       <view class="avatar avatar-click" @click="goProfileEdit">
         <image
-          v-if="auth.user?.avatarUrl"
+          v-if="avatarSrc"
           class="avatar-image"
-          :src="auth.user.avatarUrl"
+          :src="avatarSrc"
           mode="aspectFill"
         />
         <text v-else>{{ avatarText }}</text>
@@ -135,6 +135,7 @@ import { goalsApi } from '@/api/goals';
 import { profileApi } from '@/api/profile';
 import { useAuthStore } from '@/stores/auth';
 import type { GoalData } from '@/types/api';
+import { resolveAvatarUrl } from '@/utils/avatar';
 import { formatDate, formatNumber } from '@/utils/format';
 
 const auth = useAuthStore();
@@ -147,6 +148,7 @@ const energyError = ref('');
 
 const displayName = computed(() => auth.user?.nickname || auth.user?.username || '同学');
 const avatarText = computed(() => displayName.value.slice(0, 1));
+const avatarSrc = computed(() => resolveAvatarUrl(auth.user?.avatarUrl));
 const createdAt = computed(() => auth.user?.createdAt || '');
 const energyReady = computed(() => Boolean(energy.value?.profileComplete));
 
