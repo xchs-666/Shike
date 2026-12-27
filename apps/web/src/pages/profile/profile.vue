@@ -13,133 +13,15 @@
       <text class="profile-entry-arrow">›</text>
     </view>
 
-    <view class="card form-card">
-      <view class="form-head">
-        <view>
-          <text class="form-title">个人资料</text>
-          <text class="form-sub">用于计算 BMR / TDEE 与推荐营养目标</text>
-        </view>
-        <text class="status-badge" :class="{ complete: profile.profileComplete }">
-          {{ profileLoading ? '加载中' : profile.profileComplete ? '已完善' : '待完善' }}
-        </text>
+    <view class="card entry-card" @click="goProfileEdit">
+      <view class="entry-main">
+        <text class="form-title">个人资料</text>
+        <text class="form-sub">用于计算 BMR / TDEE 与推荐营养目标</text>
       </view>
-
-      <view v-if="profileError" class="profile-error">
-        <text class="error-text">{{ profileError }}</text>
-        <text class="link-text" @click="loadProfile(true)">重试</text>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">性别</text>
-        <view class="field-control">
-          <picker
-            class="field-picker"
-            mode="selector"
-            :range="genderLabels"
-            :value="genderIndex"
-            @change="onGenderChange"
-          >
-            <view class="picker-box">
-              <text class="picker-text" :class="{ placeholder: form.gender === 'UNKNOWN' }">
-                {{ genderLabels[genderIndex] }}
-              </text>
-              <text class="picker-arrow">▾</text>
-            </view>
-          </picker>
-        </view>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">出生日期</text>
-        <view class="field-control date-field">
-          <picker
-            class="field-picker"
-            mode="date"
-            start="1900-01-01"
-            :end="todayDateString()"
-            :value="form.birthDate || todayDateString()"
-            @change="onBirthDateChange"
-          >
-            <view class="picker-box">
-              <text class="picker-text" :class="{ placeholder: !form.birthDate }">
-                {{ form.birthDate || '请选择' }}
-              </text>
-              <text class="picker-arrow">▾</text>
-            </view>
-          </picker>
-          <text v-if="form.birthDate" class="clear-link" @click="clearBirthDate">清除</text>
-        </view>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">身高（cm）</text>
-        <view class="field-control">
-          <input
-            class="input-box"
-            type="digit"
-            :maxlength="5"
-            v-model="form.heightCm"
-            placeholder="例如 175"
-          />
-        </view>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">体重（kg）</text>
-        <view class="field-control">
-          <input
-            class="input-box"
-            type="digit"
-            :maxlength="5"
-            v-model="form.weightKg"
-            placeholder="例如 65"
-          />
-        </view>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">活动水平</text>
-        <view class="field-control">
-          <picker
-            class="field-picker"
-            mode="selector"
-            :range="activityLabels"
-            :value="activityIndex"
-            @change="onActivityChange"
-          >
-            <view class="picker-box">
-              <text class="picker-text">{{ activityLabels[activityIndex] }}</text>
-              <text class="picker-arrow">▾</text>
-            </view>
-          </picker>
-        </view>
-      </view>
-
-      <view class="field-row">
-        <text class="field-label">目标</text>
-        <view class="field-control">
-          <picker
-            class="field-picker"
-            mode="selector"
-            :range="goalLabels"
-            :value="goalIndex"
-            @change="onGoalChange"
-          >
-            <view class="picker-box">
-              <text class="picker-text">{{ goalLabels[goalIndex] }}</text>
-              <text class="picker-arrow">▾</text>
-            </view>
-          </picker>
-        </view>
-      </view>
-
-      <text class="form-hint" v-if="!profile.profileComplete">
-        补全性别和出生日期后，即可计算 BMR / TDEE 与推荐摄入。
+      <text class="status-badge" :class="{ complete: profile.profileComplete }">
+        {{ profileLoading ? '加载中' : profile.profileComplete ? '已完善' : '待完善' }}
       </text>
-
-      <button class="save-button" :loading="saving" :disabled="saving" @click="handleSaveProfile">
-        保存个人资料
-      </button>
+      <text class="profile-entry-arrow">›</text>
     </view>
 
     <view class="card energy-card">
@@ -154,7 +36,7 @@
           </text>
           <view
             class="refresh-button"
-            :class="{ disabled: energyLoading || saving }"
+            :class="{ disabled: energyLoading }"
             @click="handleRefreshEnergy"
           >
             <text class="refresh-icon">↻</text>
@@ -239,36 +121,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { goalsApi } from '@/api/goals';
 import { profileApi } from '@/api/profile';
 import { useAuthStore } from '@/stores/auth';
-import type { Gender, GoalData, GoalType, ProfileData, ProfileUpsertRequest } from '@/types/api';
-import { formatDate, formatNumber, todayDateString } from '@/utils/format';
+import type { GoalData, ProfileData } from '@/types/api';
+import { formatDate, formatNumber } from '@/utils/format';
 
 const auth = useAuthStore();
-
-const genderOptions: { label: string; value: Gender }[] = [
-  { label: '未填写', value: 'UNKNOWN' },
-  { label: '男', value: 'MALE' },
-  { label: '女', value: 'FEMALE' },
-];
-const activityOptions: { label: string; value: number }[] = [
-  { label: '久坐（几乎不运动）', value: 1 },
-  { label: '轻度活动（每周运动 1-3 天）', value: 2 },
-  { label: '中度活动（每周运动 3-5 天）', value: 3 },
-  { label: '较高活动（每周运动 6-7 天）', value: 4 },
-  { label: '很高活动（体力劳动或高强度训练）', value: 5 },
-];
-const goalOptions: { label: string; value: GoalType }[] = [
-  { label: '减重', value: 'LOSE' },
-  { label: '维持', value: 'MAINTAIN' },
-  { label: '增重', value: 'GAIN' },
-];
-const genderLabels = genderOptions.map((option) => option.label);
-const activityLabels = activityOptions.map((option) => option.label);
-const goalLabels = goalOptions.map((option) => option.label);
 
 const profile = ref<ProfileData>({
   gender: 'UNKNOWN',
@@ -279,19 +140,9 @@ const profile = ref<ProfileData>({
   goalType: 'MAINTAIN',
   profileComplete: false,
 });
-const form = reactive({
-  gender: 'UNKNOWN' as Gender,
-  birthDate: '',
-  heightCm: '',
-  weightKg: '',
-  activityLevel: 1,
-  goalType: 'MAINTAIN' as GoalType,
-});
 
 const profileLoading = ref(false);
 const profileLoaded = ref(false);
-const profileError = ref('');
-const saving = ref(false);
 const energy = ref<GoalData | null>(null);
 const energyLoading = ref(false);
 const energyLoaded = ref(false);
@@ -301,38 +152,17 @@ const displayName = computed(() => auth.user?.nickname || auth.user?.username ||
 const avatarText = computed(() => displayName.value.slice(0, 1));
 const createdAt = computed(() => auth.user?.createdAt || '');
 const energyReady = computed(() => Boolean(energy.value?.profileComplete));
-const genderIndex = computed(() =>
-  Math.max(0, genderOptions.findIndex((option) => option.value === form.gender)),
-);
-const activityIndex = computed(() =>
-  Math.max(0, activityOptions.findIndex((option) => option.value === form.activityLevel)),
-);
-const goalIndex = computed(() =>
-  Math.max(0, goalOptions.findIndex((option) => option.value === form.goalType)),
-);
-
-function applyProfileToForm(data: ProfileData) {
-  form.gender = data.gender;
-  form.birthDate = data.birthDate || '';
-  form.heightCm = data.heightCm === null || data.heightCm === undefined ? '' : String(data.heightCm);
-  form.weightKg = data.weightKg === null || data.weightKg === undefined ? '' : String(data.weightKg);
-  form.activityLevel = data.activityLevel ?? 1;
-  form.goalType = data.goalType;
-}
 
 async function loadProfile(force = false) {
   if (profileLoading.value || (profileLoaded.value && !force)) {
     return;
   }
   profileLoading.value = true;
-  profileError.value = '';
   try {
-    const data = await profileApi.get();
-    profile.value = data;
-    applyProfileToForm(data);
+    profile.value = await profileApi.get();
     profileLoaded.value = true;
   } catch (error) {
-    profileError.value = error instanceof Error ? error.message : '资料加载失败';
+    console.warn('loadProfile failed', error);
   } finally {
     profileLoading.value = false;
   }
@@ -367,123 +197,12 @@ onShow(async () => {
       return;
     }
   }
-  await loadProfile();
-  if (!energyLoaded.value) {
-    await loadEnergy();
-  }
+  await Promise.all([loadProfile(true), loadEnergy()]);
 });
 
-function onGenderChange(event: { detail: { value: string | number } }) {
-  const index = Number(event.detail.value);
-  form.gender = genderOptions[index]?.value ?? 'UNKNOWN';
-}
-
-function onBirthDateChange(event: { detail: { value: string } }) {
-  form.birthDate = event.detail.value;
-}
-
-function clearBirthDate() {
-  form.birthDate = '';
-}
-
-function onActivityChange(event: { detail: { value: string | number } }) {
-  const index = Number(event.detail.value);
-  form.activityLevel = activityOptions[index]?.value ?? 1;
-}
-
-function onGoalChange(event: { detail: { value: string | number } }) {
-  const index = Number(event.detail.value);
-  form.goalType = goalOptions[index]?.value ?? 'MAINTAIN';
-}
-
-function validateProfileForm(): string {
-  const heightText = form.heightCm.trim();
-  if (!heightText) {
-    return '请填写身高';
-  }
-  const height = Number(heightText);
-  if (!Number.isFinite(height) || height < 50 || height > 250) {
-    return '身高请输入 50-250 之间的数值';
-  }
-
-  const weightText = form.weightKg.trim();
-  if (!weightText) {
-    return '请填写体重';
-  }
-  const weight = Number(weightText);
-  if (!Number.isFinite(weight) || weight < 20 || weight > 300) {
-    return '体重请输入 20-300 之间的数值';
-  }
-  return '';
-}
-
-function hasUnsavedProfileChanges(): boolean {
-  const height = form.heightCm.trim() === '' ? null : Number(form.heightCm);
-  const weight = form.weightKg.trim() === '' ? null : Number(form.weightKg);
-  return (
-    form.gender !== profile.value.gender ||
-    (form.birthDate || null) !== profile.value.birthDate ||
-    height !== profile.value.heightCm ||
-    weight !== profile.value.weightKg ||
-    form.activityLevel !== profile.value.activityLevel ||
-    form.goalType !== profile.value.goalType
-  );
-}
-
-async function persistProfile(showSuccessToast: boolean): Promise<boolean> {
-  if (saving.value) {
-    return false;
-  }
-  const validationMessage = validateProfileForm();
-  if (validationMessage) {
-    uni.showToast({ title: validationMessage, icon: 'none' });
-    return false;
-  }
-
-  const payload: ProfileUpsertRequest = {
-    gender: form.gender,
-    birthDate: form.birthDate || null,
-    heightCm: Number(form.heightCm),
-    weightKg: Number(form.weightKg),
-    activityLevel: form.activityLevel,
-    goalType: form.goalType,
-  };
-
-  saving.value = true;
-  try {
-    const data = await profileApi.save(payload);
-    profile.value = data;
-    applyProfileToForm(data);
-    profileLoaded.value = true;
-    profileError.value = '';
-    if (showSuccessToast) {
-      uni.showToast({ title: '个人资料已保存', icon: 'success' });
-    }
-    return true;
-  } catch (error) {
-    uni.showToast({
-      title: error instanceof Error ? error.message : '保存失败，请稍后再试',
-      icon: 'none',
-    });
-    return false;
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function handleSaveProfile() {
-  await persistProfile(true);
-}
-
 async function handleRefreshEnergy() {
-  if (energyLoading.value || saving.value) {
+  if (energyLoading.value) {
     return;
-  }
-  if (hasUnsavedProfileChanges()) {
-    const saved = await persistProfile(false);
-    if (!saved) {
-      return;
-    }
   }
   await loadEnergy();
   if (!energyError.value) {
@@ -581,9 +300,17 @@ function handleLogout() {
   color: #6b7280;
 }
 
-.form-card {
+.entry-card {
   margin-top: 14px;
   padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .form-head {
